@@ -8,7 +8,7 @@ Dokumen ini disusun sebagai panduan dokumentasi pengujian dan bahan presentasi s
 ## 1. TABEL HASIL PENGUJIAN OTOMATIS (AUTOMATED FEATURE TESTS)
 
 Pengujian dilakukan menggunakan **Pest PHP / PHPUnit** dengan database pengujian terisolasi (`RefreshDatabase`).
-Total pengujian: **73 Test Cases**, seluruhnya berstatus **PASS (100% Berhasil)** dengan **236 Assertions**.
+Total pengujian: **80 Test Cases**, seluruhnya berstatus **PASS (100% Berhasil)** dengan **260 Assertions**.
 
 | No | Modul / Fitur | File Test | Skenario Pengujian | Hasil | Keterangan |
 |---|---|---|---|---|---|
@@ -21,26 +21,32 @@ Total pengujian: **73 Test Cases**, seluruhnya berstatus **PASS (100% Berhasil)*
 | 7 | CRUD Tiket (Admin) | `AdminCrudTest.php` | Update & hapus tiket | ✅ PASS | Stok dan harga ter-update |
 | 8 | CRUD Paket (Admin) | `AdminCrudTest.php` | Tambah paket sekolah (min peserta & harga) | ✅ PASS | Data tersimpan di `school_packages` |
 | 9 | Katalog Pelanggan | `CatalogTest.php` | Katalog tiket & paket terbuka untuk umum | ✅ PASS | HTTP 200, stok & harga tampil |
-| 10 | Pesanan Tiket | `OrderTicketTest.php` | Perhitungan total harga tiket di SERVER | ✅ PASS | Qty × harga db (anti manipulasi client) |
-| 11 | Pesanan Tiket | `OrderTicketTest.php` | Validasi stok tidak mencukupi | ✅ PASS | Ditolak jika permintaan > stok |
-| 12 | Pesanan Tiket | `OrderTicketTest.php` | Pengurangan stok aman (DB Transaction) | ✅ PASS | Stok berkurang saat pesanan dibuat |
-| 13 | Paket Sekolah | `SchoolApplicationTest.php` | Form pengajuan rombongan sekolah | ✅ PASS | Status awal: `pending` |
-| 14 | Paket Sekolah | `SchoolApplicationTest.php` | Validasi minimal peserta rombongan | ✅ PASS | Ditolak jika peserta < min paket |
-| 15 | Paket Sekolah | `SchoolApplicationTest.php` | Admin menyetujui pengajuan sekolah | ✅ PASS | Status berubah ke `approved` |
-| 16 | Paket Sekolah | `SchoolApplicationTest.php` | Admin menolak pengajuan (wajib alasan) | ✅ PASS | `rejection_reason` wajib diisi |
-| 17 | Pembayaran | `SchoolApplicationTest.php` | Blokir pembayaran paket sebelum `approved` | ✅ PASS | HTTP 403 / dialihkan |
-| 18 | Midtrans Sandbox | `MidtransPaymentTest.php` | Pembuatan Snap Token transaksi | ✅ PASS | Server menghitung order_id unik & amount |
-| 19 | Midtrans Webhook | `MidtransPaymentTest.php` | Settlement Midtrans terbit e-ticket resmi | ✅ PASS | `orders.paid`, `payments.success`, e-ticket terbit |
-| 20 | Midtrans Webhook | `MidtransPaymentTest.php` | Idempoten (notifikasi ganda tidak duplikat) | ✅ PASS | E-ticket tetap 1, tidak terbit dobel |
-| 21 | Midtrans Webhook | `MidtransPaymentTest.php` | Signature palsu / manipulasi ditolak | ✅ PASS | Hash SHA512 diverifikasi ketat |
-| 22 | E-Ticket Pelanggan | `CustomerETicketTest.php` | Pelanggan melihat e-ticket miliknya | ✅ PASS | Menampilkan kode tiket & QR code |
-| 23 | E-Ticket Pelanggan | `CustomerETicketTest.php` | Cetak e-ticket ramah printer (PDF view) | ✅ PASS | `@media print` terisolasi |
-| 24 | Otorisasi Data | `CustomerETicketTest.php` | Pelanggan dilarang buka tiket orang lain | ✅ PASS | HTTP 403 (ETicketPolicy) |
-| 25 | Admin Monitoring | `AdminManagementTest.php` | Dashboard metrik pendapatan & pesanan | ✅ PASS | Menghitung revenue lunas & total pesanan |
-| 26 | Admin Monitoring | `AdminManagementTest.php` | Data pesanan & detail invoice | ✅ PASS | Eager loading relasi user & tiket |
-| 27 | Admin Monitoring | `AdminManagementTest.php` | Pantau status pembayaran Midtrans | ✅ PASS | Filter: pending, success, failed |
-| 28 | Admin Validasi | `AdminManagementTest.php` | Check-in gerbang tiket (ubah active ke used) | ✅ PASS | Status `e_tickets` ter-update aman |
-| 29 | Optimasi Kinerja | `EagerLoadingPerformanceTest.php` | Pengujian N+1 Query vs Eager Loading | ✅ PASS | Query hemat 87% (4 query konstan) |
+| 10 | Diskon Promo | `DiscountTest.php` | Admin atur harga promo & harga coret | ✅ PASS | Kolom `original_price` tersimpan |
+| 11 | Diskon Promo | `DiscountTest.php` | Validasi harga coret tidak boleh < harga jual | ✅ PASS | Error `gte:price` tervalidasi |
+| 12 | Diskon Promo | `DiscountTest.php` | Tampilan badge diskon & harga coret di pelanggan | ✅ PASS | Badge HEMAT % dan line-through aktif |
+| 13 | Diskon Promo | `DiscountTest.php` | Total pesanan menggunakan harga promo aktif | ✅ PASS | Server menghitung subtotal diskon akurat |
+| 14 | Diskon Paket | `DiscountTest.php` | Admin atur diskon paket rombongan sekolah | ✅ PASS | Tarif promo per peserta tersimpan |
+| 15 | Pesanan Tiket | `OrderTicketTest.php` | Perhitungan total harga tiket di SERVER | ✅ PASS | Qty × harga db (anti manipulasi client) |
+| 16 | Pesanan Tiket | `OrderTicketTest.php` | Validasi stok tidak mencukupi | ✅ PASS | Ditolak jika permintaan > stok |
+| 17 | Pesanan Tiket | `OrderTicketTest.php` | Pengurangan stok aman (DB Transaction) | ✅ PASS | Stok berkurang saat pesanan dibuat |
+| 18 | Paket Sekolah | `SchoolApplicationTest.php` | Form pengajuan rombongan sekolah | ✅ PASS | Status awal: `pending` |
+| 19 | Paket Sekolah | `SchoolApplicationTest.php` | Validasi minimal peserta rombongan | ✅ PASS | Ditolak jika peserta < min paket |
+| 20 | Paket Sekolah | `SchoolApplicationTest.php` | Admin menyetujui pengajuan sekolah | ✅ PASS | Status berubah ke `approved` |
+| 21 | Paket Sekolah | `SchoolApplicationTest.php` | Admin menolak pengajuan (wajib alasan) | ✅ PASS | `rejection_reason` wajib diisi |
+| 22 | Pembayaran | `SchoolApplicationTest.php` | Blokir pembayaran paket sebelum `approved` | ✅ PASS | HTTP 403 / dialihkan |
+| 23 | Midtrans Sandbox | `MidtransPaymentTest.php` | Pembuatan Snap Token transaksi | ✅ PASS | Server menghitung order_id unik & amount |
+| 24 | Midtrans Webhook | `MidtransPaymentTest.php` | Settlement Midtrans terbit e-ticket resmi | ✅ PASS | `orders.paid`, `payments.success`, e-ticket terbit |
+| 25 | Midtrans Webhook | `MidtransPaymentTest.php` | Idempoten (notifikasi ganda tidak duplikat) | ✅ PASS | E-ticket tetap 1, tidak terbit dobel |
+| 26 | Midtrans Webhook | `MidtransPaymentTest.php` | Signature palsu / manipulasi ditolak | ✅ PASS | Hash SHA512 diverifikasi ketat |
+| 27 | Sinkronisasi Midtrans | `MidtransPaymentTest.php` | Sinkronisasi status instan server-to-server | ✅ PASS | Menangani update lokal tanpa ngrok |
+| 28 | E-Ticket Pelanggan | `CustomerETicketTest.php` | Pelanggan melihat e-ticket miliknya | ✅ PASS | Menampilkan kode tiket & QR code |
+| 29 | E-Ticket Pelanggan | `CustomerETicketTest.php` | Cetak e-ticket ramah printer (PDF view) | ✅ PASS | `@media print` terisolasi |
+| 30 | Otorisasi Data | `CustomerETicketTest.php` | Pelanggan dilarang buka tiket orang lain | ✅ PASS | HTTP 403 (ETicketPolicy) |
+| 31 | Admin Monitoring | `AdminManagementTest.php` | Dashboard metrik pendapatan & pesanan | ✅ PASS | Menghitung revenue lunas & total pesanan |
+| 32 | Admin Monitoring | `AdminManagementTest.php` | Data pesanan & detail invoice | ✅ PASS | Eager loading relasi user & tiket |
+| 33 | Admin Monitoring | `AdminManagementTest.php` | Pantau status pembayaran Midtrans | ✅ PASS | Filter: pending, success, failed |
+| 34 | Admin Validasi | `AdminManagementTest.php` | Check-in gerbang tiket (ubah active ke used) | ✅ PASS | Status `e_tickets` ter-update aman |
+| 35 | Optimasi Kinerja | `EagerLoadingPerformanceTest.php` | Pengujian N+1 Query vs Eager Loading | ✅ PASS | Query hemat 87% (4 query konstan) |
 
 ---
 
