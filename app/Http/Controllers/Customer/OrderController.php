@@ -73,11 +73,18 @@ class OrderController extends Controller
      * Menampilkan rincian pesanan tiket tertentu.
      * Dilindungi otorisasi Policy agar pelanggan tidak bisa melihat pesanan orang lain.
      */
-    public function show(Order $order): View
+    public function show(Order $order, \App\Services\MidtransService $midtransService): View
     {
         // Pemeriksaan kepemilikan data (Otorisasi Policy):
         // Jika bukan pemilik dan bukan admin, otomatis membalas 403 Forbidden
         Gate::authorize('view', $order);
+
+        // Jika pesanan masih pending dan sudah pernah membuat sesi Midtrans,
+        // cek status ke server Midtrans API secara otomatis (bermanfaat saat webhook lokal/ngrok belum sampai)
+        if ($order->status === Order::STATUS_PENDING && $order->payment?->transaction_id) {
+            $midtransService->syncTransactionStatus($order->payment->transaction_id);
+            $order->refresh();
+        }
 
         // Eager loading detail tiket, pembayaran, dan e-ticket
         $order->load(['orderDetails.ticket', 'payment', 'eTicket']);

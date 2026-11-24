@@ -75,10 +75,12 @@ Route::middleware(['auth', 'role:customer'])->prefix('customer')->name('customer
     Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
     Route::post('/orders/{order}/snap-token', [PaymentController::class, 'getSnapTokenOrder'])->name('orders.snap-token');
+    Route::post('/orders/{order}/sync-payment', [PaymentController::class, 'syncOrderPayment'])->name('orders.sync-payment');
 
     // Pengajuan paket sekolah milik sendiri
     Route::resource('school-applications', SchoolApplicationController::class)->only(['index', 'create', 'store', 'show']);
     Route::post('/school-applications/{schoolApplication}/snap-token', [PaymentController::class, 'getSnapTokenSchoolApplication'])->name('school-applications.snap-token');
+    Route::post('/school-applications/{schoolApplication}/sync-payment', [PaymentController::class, 'syncSchoolApplicationPayment'])->name('school-applications.sync-payment');
 
     // E-Ticket milik sendiri (Customer)
     Route::get('/e-tickets', [CustomerETicketController::class, 'index'])->name('e-tickets.index');

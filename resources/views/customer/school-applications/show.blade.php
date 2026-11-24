@@ -13,6 +13,38 @@
         <span class="text-stone-900 font-semibold">#SCH-{{ str_pad($schoolApplication->id, 5, '0', STR_PAD_LEFT) }}</span>
     </nav>
 
+    {{-- Banner Berhasil Jika Sudah Paid --}}
+    @if ($schoolApplication->status === 'paid')
+        <div class="mb-6 p-5 bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+            <div class="flex items-center gap-3.5">
+                <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-lg font-bold shrink-0 shadow-xs">
+                    ✓
+                </div>
+                <div>
+                    <h3 class="font-black text-sm text-emerald-950">Pembayaran Rombongan Berhasil Terverifikasi!</h3>
+                    <p class="text-xs text-emerald-800 mt-0.5">
+                        Transaksi telah dikonfirmasi oleh sistem. E-Ticket rombongan sekolah Anda telah terbit dan siap digunakan.
+                    </p>
+                </div>
+            </div>
+            @if ($schoolApplication->eTicket)
+                <div class="flex items-center gap-2">
+                    <a href="{{ route('customer.e-tickets.show', $schoolApplication->eTicket) }}"
+                       class="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-xs transition inline-flex items-center gap-1.5">
+                        <span>🎫</span>
+                        <span>Lihat E-Ticket</span>
+                    </a>
+                    <a href="{{ route('customer.e-tickets.print', $schoolApplication->eTicket) }}"
+                       target="_blank"
+                       class="px-3.5 py-2.5 rounded-xl text-xs font-bold text-stone-700 bg-white hover:bg-stone-100 border border-stone-200 shadow-2xs transition inline-flex items-center gap-1.5">
+                        <span>🖨️</span>
+                        <span>Cetak PDF</span>
+                    </a>
+                </div>
+            @endif
+        </div>
+    @endif
+
     {{-- Kartu Status Pengajuan --}}
     <div class="bg-white rounded-3xl border border-stone-200/90 shadow-sm overflow-hidden space-y-6">
         {{-- Header Status --}}
@@ -169,18 +201,29 @@
 
             <div>
                 @if ($schoolApplication->status === 'approved')
-                    {{-- Tombol Bayar (Hanya aktif jika status approved) --}}
-                    <button type="button"
-                            id="btn-pay-school"
-                            class="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 shadow-md shadow-emerald-200 transition text-sm">
-                        <span>💳</span>
-                        <span>Bayar Sekarang (Rp {{ number_format($schoolApplication->payment->amount ?? $schoolApplication->calculateTotal(), 0, ',', '.') }})</span>
-                    </button>
+                    <div class="flex flex-wrap items-center gap-3">
+                        @if ($schoolApplication->payment && $schoolApplication->payment->transaction_id)
+                            <button type="button"
+                                    id="btn-sync-school-status"
+                                    class="inline-flex items-center gap-2 px-4 py-3 rounded-xl font-bold text-stone-700 bg-white hover:bg-stone-100 border border-stone-200 shadow-2xs transition text-sm">
+                                <span>🔄</span>
+                                <span>Cek Status Pembayaran</span>
+                            </button>
+                        @endif
+
+                        {{-- Tombol Bayar (Hanya aktif jika status approved) --}}
+                        <button type="button"
+                                id="btn-pay-school"
+                                class="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 shadow-md shadow-emerald-200 transition text-sm">
+                            <span>💳</span>
+                            <span>Bayar Sekarang (Rp {{ number_format($schoolApplication->payment->amount ?? $schoolApplication->calculateTotal(), 0, ',', '.') }})</span>
+                        </button>
+                    </div>
                 @elseif ($schoolApplication->status === 'paid' && $schoolApplication->eTicket)
-                    <a href="{{ route('customer.e-tickets.index') }}"
+                    <a href="{{ route('customer.e-tickets.show', $schoolApplication->eTicket) }}"
                        class="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-200 transition text-sm">
                         <span>🎫</span>
-                        <span>Lihat E-Ticket Rombongan</span>
+                        <span>Buka E-Ticket Rombongan</span>
                     </a>
                 @elseif ($schoolApplication->status === 'pending')
                     <span class="text-xs text-amber-700 font-semibold bg-amber-50 px-3.5 py-2 rounded-xl border border-amber-200 inline-block">
@@ -222,10 +265,38 @@
                 }
 
                 window.snap.pay(data.snap_token, {
-                    onSuccess: function (result) {
+                    onSuccess: async function (result) {
+                        btnPay.innerHTML = '<span>⏳</span><span>Memverifikasi status ke server...</span>';
+                        try {
+                            await fetch("{{ route('customer.school-applications.sync-payment', $schoolApplication) }}", {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                                    'Accept': 'application/json'
+                                },
+                                body: JSON.stringify({ order_id: result.order_id })
+                            });
+                        } catch (e) {
+                            console.error('Sync payment error:', e);
+                        }
                         window.location.reload();
                     },
-                    onPending: function (result) {
+                    onPending: async function (result) {
+                        btnPay.innerHTML = '<span>⏳</span><span>Menyinkronkan status...</span>';
+                        try {
+                            await fetch("{{ route('customer.school-applications.sync-payment', $schoolApplication) }}", {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                                    'Accept': 'application/json'
+                                },
+                                body: JSON.stringify({ order_id: result.order_id })
+                            });
+                        } catch (e) {
+                            console.error('Sync payment error:', e);
+                        }
                         window.location.reload();
                     },
                     onError: function (result) {
@@ -235,6 +306,7 @@
                     onClose: function () {
                         btnPay.disabled = false;
                         btnPay.innerHTML = originalText;
+                        window.location.reload();
                     }
                 });
             } catch (err) {
@@ -243,6 +315,39 @@
                 btnPay.innerHTML = originalText;
             }
         });
+
+        // Handler untuk tombol cek status manual pengajuan sekolah
+        const btnSyncSchool = document.getElementById('btn-sync-school-status');
+        if (btnSyncSchool) {
+            btnSyncSchool.addEventListener('click', async function () {
+                btnSyncSchool.disabled = true;
+                const orig = btnSyncSchool.innerHTML;
+                btnSyncSchool.innerHTML = '<span>⏳</span><span>Memeriksa ke Midtrans...</span>';
+
+                try {
+                    const res = await fetch("{{ route('customer.school-applications.sync-payment', $schoolApplication) }}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                            'Accept': 'application/json'
+                        }
+                    });
+
+                    const resData = await res.json();
+                    if (resData.status === 'paid') {
+                        window.location.reload();
+                    } else {
+                        alert(resData.message || ('Status saat ini: ' + resData.status));
+                        window.location.reload();
+                    }
+                } catch (e) {
+                    alert('Gagal memeriksa status: ' + (e.message || 'Koneksi error'));
+                    btnSyncSchool.disabled = false;
+                    btnSyncSchool.innerHTML = orig;
+                }
+            });
+        }
     });
 </script>
 @endpush

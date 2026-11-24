@@ -65,10 +65,16 @@ class SchoolApplicationController extends Controller
     /**
      * Menampilkan detail status satu pengajuan sekolah.
      */
-    public function show(SchoolApplication $schoolApplication): View
+    public function show(SchoolApplication $schoolApplication, \App\Services\MidtransService $midtransService): View
     {
         // Otorisasi Policy: memastikan customer hanya bisa melihat pengajuan miliknya sendiri
         Gate::authorize('view', $schoolApplication);
+
+        // Jika sudah disetujui admin dan pernah membuka pembayaran, cek status realtime ke Midtrans API
+        if ($schoolApplication->status === SchoolApplication::STATUS_APPROVED && $schoolApplication->payment?->transaction_id) {
+            $midtransService->syncTransactionStatus($schoolApplication->payment->transaction_id);
+            $schoolApplication->refresh();
+        }
 
         $schoolApplication->load(['schoolPackage', 'payment', 'eTicket']);
 

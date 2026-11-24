@@ -13,6 +13,38 @@
         <span class="text-stone-900 font-semibold">Pesanan #ORD-{{ str_pad($order->id, 5, '0', STR_PAD_LEFT) }}</span>
     </nav>
 
+    {{-- Banner Notifikasi Berhasil Jika Sudah Paid --}}
+    @if ($order->status === 'paid')
+        <div class="mb-6 p-5 bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+            <div class="flex items-center gap-3.5">
+                <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-lg font-bold shrink-0 shadow-xs">
+                    ✓
+                </div>
+                <div>
+                    <h3 class="font-black text-sm text-emerald-950">Pembayaran Berhasil Terverifikasi!</h3>
+                    <p class="text-xs text-emerald-800 mt-0.5">
+                        Transaksi telah dikonfirmasi oleh sistem. E-Ticket resmi Anda telah diterbitkan dan siap digunakan saat berkunjung.
+                    </p>
+                </div>
+            </div>
+            @if ($order->eTicket)
+                <div class="flex items-center gap-2">
+                    <a href="{{ route('customer.e-tickets.show', $order->eTicket) }}"
+                       class="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-xs transition inline-flex items-center gap-1.5">
+                        <span>🎫</span>
+                        <span>Lihat E-Ticket</span>
+                    </a>
+                    <a href="{{ route('customer.e-tickets.print', $order->eTicket) }}"
+                       target="_blank"
+                       class="px-3.5 py-2.5 rounded-xl text-xs font-bold text-stone-700 bg-white hover:bg-stone-100 border border-stone-200 shadow-2xs transition inline-flex items-center gap-1.5">
+                        <span>🖨️</span>
+                        <span>Cetak PDF</span>
+                    </a>
+                </div>
+            @endif
+        </div>
+    @endif
+
     {{-- Invoice Card --}}
     <div class="bg-white rounded-3xl border border-stone-200/90 shadow-sm overflow-hidden space-y-6">
         {{-- Header Invoice --}}
@@ -124,8 +156,18 @@
 
             <div>
                 @if ($order->status === 'pending')
-                    {{-- Tombol Bayar (Akan terintegrasi Midtrans Snap di Tahap 8) --}}
-                    <div class="flex items-center gap-3">
+                    <div class="flex flex-wrap items-center gap-3">
+                        {{-- Tombol Cek Status Manual jika sudah pernah ada sesi bayar --}}
+                        @if ($order->payment && $order->payment->transaction_id)
+                            <button type="button"
+                                    id="btn-sync-status"
+                                    class="inline-flex items-center gap-2 px-4 py-3 rounded-xl font-bold text-stone-700 bg-white hover:bg-stone-100 border border-stone-200 shadow-2xs transition text-sm">
+                                <span>🔄</span>
+                                <span>Cek Status Pembayaran</span>
+                            </button>
+                        @endif
+
+                        {{-- Tombol Bayar Midtrans --}}
                         <button type="button"
                                 id="btn-pay"
                                 class="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 shadow-md shadow-emerald-200 transition text-sm">
@@ -135,10 +177,10 @@
                     </div>
                 @elseif ($order->status === 'paid')
                     @if ($order->eTicket)
-                        <a href="{{ route('customer.e-tickets.index') }}"
+                        <a href="{{ route('customer.e-tickets.show', $order->eTicket) }}"
                            class="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-200 transition text-sm">
                             <span>🎫</span>
-                            <span>Lihat E-Ticket Resmi</span>
+                            <span>Buka E-Ticket Resmi</span>
                         </a>
                     @else
                         <span class="text-xs text-emerald-700 font-semibold">
@@ -182,10 +224,38 @@
 
                 // Buka pop-up Midtrans Snap
                 window.snap.pay(data.snap_token, {
-                    onSuccess: function (result) {
+                    onSuccess: async function (result) {
+                        btnPay.innerHTML = '<span>⏳</span><span>Memverifikasi status ke server...</span>';
+                        try {
+                            await fetch("{{ route('customer.orders.sync-payment', $order) }}", {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                                    'Accept': 'application/json'
+                                },
+                                body: JSON.stringify({ order_id: result.order_id })
+                            });
+                        } catch (e) {
+                            console.error('Sync payment error:', e);
+                        }
                         window.location.reload();
                     },
-                    onPending: function (result) {
+                    onPending: async function (result) {
+                        btnPay.innerHTML = '<span>⏳</span><span>Menyinkronkan status...</span>';
+                        try {
+                            await fetch("{{ route('customer.orders.sync-payment', $order) }}", {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                                    'Accept': 'application/json'
+                                },
+                                body: JSON.stringify({ order_id: result.order_id })
+                            });
+                        } catch (e) {
+                            console.error('Sync payment error:', e);
+                        }
                         window.location.reload();
                     },
                     onError: function (result) {
@@ -195,6 +265,7 @@
                     onClose: function () {
                         btnPay.disabled = false;
                         btnPay.innerHTML = originalText;
+                        window.location.reload();
                     }
                 });
             } catch (err) {
@@ -203,6 +274,39 @@
                 btnPay.innerHTML = originalText;
             }
         });
+
+        // Handler untuk tombol cek status manual
+        const btnSync = document.getElementById('btn-sync-status');
+        if (btnSync) {
+            btnSync.addEventListener('click', async function () {
+                btnSync.disabled = true;
+                const orig = btnSync.innerHTML;
+                btnSync.innerHTML = '<span>⏳</span><span>Memeriksa ke Midtrans...</span>';
+
+                try {
+                    const res = await fetch("{{ route('customer.orders.sync-payment', $order) }}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                            'Accept': 'application/json'
+                        }
+                    });
+
+                    const resData = await res.json();
+                    if (resData.status === 'paid') {
+                        window.location.reload();
+                    } else {
+                        alert(resData.message || ('Status saat ini: ' + resData.status));
+                        window.location.reload();
+                    }
+                } catch (e) {
+                    alert('Gagal memeriksa status: ' + (e.message || 'Koneksi error'));
+                    btnSync.disabled = false;
+                    btnSync.innerHTML = orig;
+                }
+            });
+        }
     });
 </script>
 @endpush

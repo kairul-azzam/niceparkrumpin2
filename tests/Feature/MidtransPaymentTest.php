@@ -216,4 +216,44 @@ class MidtransPaymentTest extends TestCase
             'status'                => 'active',
         ]);
     }
+
+    public function test_customer_dapat_memanggil_sinkronisasi_status_pembayaran_order(): void
+    {
+        $order = Order::factory()->create([
+            'user_id'     => $this->customer->id,
+            'total_price' => 50000,
+            'status'      => 'pending',
+        ]);
+
+        $payment = Payment::create([
+            'order_id'              => $order->id,
+            'school_application_id' => null,
+            'amount'                => 50000,
+            'payment_status'        => 'pending',
+            'transaction_id'        => "ORD-{$order->id}-" . time(),
+        ]);
+
+        $response = $this->actingAs($this->customer)
+            ->postJson(route('customer.orders.sync-payment', $order), [
+                'order_id' => $payment->transaction_id,
+            ]);
+
+        $response->assertStatus(200);
+        $response->assertJsonStructure(['success', 'message', 'status']);
+    }
+
+    public function test_customer_lain_dilarang_mensinkronkan_pesanan_orang_lain(): void
+    {
+        $otherCustomer = User::factory()->customer()->create();
+        $order = Order::factory()->create([
+            'user_id'     => $this->customer->id,
+            'total_price' => 50000,
+            'status'      => 'pending',
+        ]);
+
+        $response = $this->actingAs($otherCustomer)
+            ->postJson(route('customer.orders.sync-payment', $order));
+
+        $response->assertStatus(403);
+    }
 }

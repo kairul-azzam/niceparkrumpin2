@@ -99,4 +99,69 @@ class PaymentController extends Controller
             ], 403);
         }
     }
+
+    /**
+     * Meminta server memverifikasi status transaksi langsung ke Midtrans API.
+     * Dipanggil secara asinkron (AJAX) setelah pop-up Snap selesai, atau saat reload.
+     */
+    public function syncOrderPayment(Request $request, Order $order, MidtransService $midtransService): JsonResponse
+    {
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+
+        if ($user->id !== $order->user_id && ! $user->isAdmin()) {
+            return response()->json(['error' => 'Akses ditolak.'], 403);
+        }
+
+        $midtransOrderId = $request->input('order_id') ?: $order->payment?->transaction_id;
+
+        if (! $midtransOrderId) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Belum ada ID transaksi Midtrans yang tercatat.',
+            ], 400);
+        }
+
+        $result = $midtransService->syncTransactionStatus($midtransOrderId);
+
+        $order->refresh();
+
+        return response()->json([
+            'success' => $result['success'] ?? false,
+            'message' => $result['message'] ?? '',
+            'status'  => $order->status,
+        ]);
+    }
+
+    /**
+     * Sinkronisasi status pengajuan sekolah langsung ke Midtrans API.
+     */
+    public function syncSchoolApplicationPayment(Request $request, SchoolApplication $schoolApplication, MidtransService $midtransService): JsonResponse
+    {
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+
+        if ($user->id !== $schoolApplication->user_id && ! $user->isAdmin()) {
+            return response()->json(['error' => 'Akses ditolak.'], 403);
+        }
+
+        $midtransOrderId = $request->input('order_id') ?: $schoolApplication->payment?->transaction_id;
+
+        if (! $midtransOrderId) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Belum ada ID transaksi Midtrans yang tercatat.',
+            ], 400);
+        }
+
+        $result = $midtransService->syncTransactionStatus($midtransOrderId);
+
+        $schoolApplication->refresh();
+
+        return response()->json([
+            'success' => $result['success'] ?? false,
+            'message' => $result['message'] ?? '',
+            'status'  => $schoolApplication->status,
+        ]);
+    }
 }

@@ -29,6 +29,13 @@ class MidtransService
         // Format unik ini mencegah duplikasi ID di Midtrans Sandbox
         $midtransOrderId = "ORD-{$order->id}-" . time();
 
+        // Simpan order_id Midtrans ke kolom transaction_id pada tabel payments
+        // agar status dapat disinkronkan secara langsung dari server ke API Midtrans
+        $payment = Payment::where('order_id', $order->id)->first();
+        if ($payment) {
+            $payment->update(['transaction_id' => $midtransOrderId]);
+        }
+
         $itemDetails = [];
         foreach ($order->orderDetails as $detail) {
             $itemDetails[] = [
@@ -74,6 +81,11 @@ class MidtransService
 
         $totalAmount = (int) ($application->payment->amount ?? $application->calculateTotal());
         $midtransOrderId = "SCH-{$application->id}-" . time();
+
+        $payment = Payment::where('school_application_id', $application->id)->first();
+        if ($payment) {
+            $payment->update(['transaction_id' => $midtransOrderId]);
+        }
 
         $params = [
             'transaction_details' => [
@@ -307,6 +319,48 @@ class MidtransService
         }
 
         return ['success' => true, 'message' => 'Notifikasi sekolah diproses: ' . $status];
+    }
+
+    /**
+     * Sinkronisasi status transaksi langsung dari server Midtrans API.
+     * Fitur ini memverifikasi status pembayaran secara server-to-server ke Midtrans,
+     * sehingga status langsung ter-update di web lokal meskipun webhook belum/tidak sampai.
+     *
+     * @param string $midtransOrderId
+     * @return array
+     */
+    public function syncTransactionStatus(string $midtransOrderId): array
+    {
+        $this->ensureConfigured();
+
+        try {
+            $statusObj = \Midtrans\Transaction::status($midtransOrderId);
+            $payload = is_object($statusObj) ? (array) $statusObj : $statusObj;
+
+            $parts = explode('-', $midtransOrderId);
+            $prefix = $parts[0] ?? '';
+            $entityId = (int) ($parts[1] ?? 0);
+
+            if (! in_array($prefix, ['ORD', 'SCH'], true) || $entityId <= 0) {
+                return ['success' => false, 'message' => "Format order_id tidak valid: {$midtransOrderId}"];
+            }
+
+            $transactionStatus = $payload['transaction_status'] ?? '';
+            $fraudStatus       = $payload['fraud_status'] ?? 'accept';
+            $paymentType       = $payload['payment_type'] ?? 'midtrans';
+            $transactionId     = $payload['transaction_id'] ?? $midtransOrderId;
+
+            return DB::transaction(function () use ($prefix, $entityId, $transactionStatus, $fraudStatus, $paymentType, $transactionId) {
+                if ($prefix === 'ORD') {
+                    return $this->processOrderPayment($entityId, $transactionStatus, $fraudStatus, $paymentType, $transactionId);
+                } else {
+                    return $this->processSchoolPayment($entityId, $transactionStatus, $fraudStatus, $paymentType, $transactionId);
+                }
+            });
+        } catch (Exception $e) {
+            Log::info("Midtrans sync status ({$midtransOrderId}): " . $e->getMessage());
+            return ['success' => false, 'message' => $e->getMessage()];
+        }
     }
 
     /**
