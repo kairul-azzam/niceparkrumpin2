@@ -66,12 +66,22 @@
                             @forelse ($featuredTickets as $item)
                                 <a href="{{ route('tickets.show', $item) }}" class="p-3 rounded-xl bg-stone-50 hover:bg-emerald-50/60 border border-stone-200/60 transition flex items-center justify-between group">
                                     <div>
-                                        <div class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Tiket Umum</div>
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Tiket Umum</span>
+                                            @if ($item->hasDiscount())
+                                                <span class="px-1.5 py-0.2 rounded bg-rose-500 text-white text-[9px] font-black">-{{ $item->discount_percentage }}%</span>
+                                            @endif
+                                        </div>
                                         <h4 class="font-bold text-sm text-stone-900 group-hover:text-emerald-800">{{ $item->name }}</h4>
                                         <p class="text-xs text-stone-500 line-clamp-1">{{ $item->description }}</p>
                                     </div>
                                     <div class="text-right shrink-0 ml-3">
-                                        <div class="font-extrabold text-sm text-emerald-700">Rp {{ number_format($item->price, 0, ',', '.') }}</div>
+                                        @if ($item->hasDiscount())
+                                            <div class="text-[10px] line-through text-stone-400 font-semibold">Rp {{ number_format($item->original_price, 0, ',', '.') }}</div>
+                                            <div class="font-extrabold text-sm text-rose-600">Rp {{ number_format($item->price, 0, ',', '.') }}</div>
+                                        @else
+                                            <div class="font-extrabold text-sm text-emerald-700">Rp {{ number_format($item->price, 0, ',', '.') }}</div>
+                                        @endif
                                         <div class="text-[10px] text-stone-400">/orang</div>
                                     </div>
                                 </a>
@@ -82,12 +92,22 @@
                             @foreach ($featuredPackages as $pkg)
                                 <a href="{{ route('school-packages.show', $pkg) }}" class="p-3 rounded-xl bg-teal-50/50 hover:bg-teal-50 border border-teal-200/60 transition flex items-center justify-between group">
                                     <div>
-                                        <div class="text-[10px] font-bold text-teal-800 uppercase tracking-wider">Paket Sekolah</div>
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="text-[10px] font-bold text-teal-800 uppercase tracking-wider">Paket Sekolah</span>
+                                            @if ($pkg->hasDiscount())
+                                                <span class="px-1.5 py-0.2 rounded bg-rose-500 text-white text-[9px] font-black">-{{ $pkg->discount_percentage }}%</span>
+                                            @endif
+                                        </div>
                                         <h4 class="font-bold text-sm text-stone-900 group-hover:text-teal-900">{{ $pkg->name }}</h4>
                                         <p class="text-xs text-stone-500 line-clamp-1">Min. {{ $pkg->minimum_participants }} siswa</p>
                                     </div>
                                     <div class="text-right shrink-0 ml-3">
-                                        <div class="font-extrabold text-sm text-teal-800">Rp {{ number_format($pkg->price_per_person, 0, ',', '.') }}</div>
+                                        @if ($pkg->hasDiscount())
+                                            <div class="text-[10px] line-through text-stone-400 font-semibold">Rp {{ number_format($pkg->original_price_per_person, 0, ',', '.') }}</div>
+                                            <div class="font-extrabold text-sm text-rose-600">Rp {{ number_format($pkg->price_per_person, 0, ',', '.') }}</div>
+                                        @else
+                                            <div class="font-extrabold text-sm text-teal-800">Rp {{ number_format($pkg->price_per_person, 0, ',', '.') }}</div>
+                                        @endif
                                         <div class="text-[10px] text-stone-400">/siswa</div>
                                     </div>
                                 </a>

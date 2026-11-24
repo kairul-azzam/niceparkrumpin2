@@ -59,9 +59,27 @@
                                 </div>
                             </td>
 
-                            {{-- Harga --}}
-                            <td class="px-6 py-4 whitespace-nowrap font-bold text-emerald-700">
-                                Rp {{ number_format($ticket->price, 0, ',', '.') }}
+                            {{-- Harga & Diskon --}}
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                @if ($ticket->hasDiscount())
+                                    <div class="flex flex-col items-start gap-0.5">
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="text-xs line-through text-stone-400 font-semibold">
+                                                Rp {{ number_format($ticket->original_price, 0, ',', '.') }}
+                                            </span>
+                                            <span class="px-1.5 py-0.5 rounded-md bg-rose-500 text-white text-[10px] font-black">
+                                                -{{ $ticket->discount_percentage }}%
+                                            </span>
+                                        </div>
+                                        <span class="font-black text-emerald-700 text-sm">
+                                            Rp {{ number_format($ticket->price, 0, ',', '.') }}
+                                        </span>
+                                    </div>
+                                @else
+                                    <span class="font-bold text-emerald-700">
+                                        Rp {{ number_format($ticket->price, 0, ',', '.') }}
+                                    </span>
+                                @endif
                             </td>
 
                             {{-- Stok --}}

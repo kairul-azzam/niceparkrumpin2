@@ -59,10 +59,29 @@
                                 </div>
                             </td>
 
-                            {{-- Harga Per Orang --}}
-                            <td class="px-6 py-4 whitespace-nowrap font-bold text-emerald-700">
-                                Rp {{ number_format($package->price_per_person, 0, ',', '.') }}
-                                <span class="text-[11px] font-normal text-stone-400">/orang</span>
+                            {{-- Harga Per Orang & Diskon --}}
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                @if ($package->hasDiscount())
+                                    <div class="flex flex-col items-start gap-0.5">
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="text-xs line-through text-stone-400 font-semibold">
+                                                Rp {{ number_format($package->original_price_per_person, 0, ',', '.') }}
+                                            </span>
+                                            <span class="px-1.5 py-0.5 rounded-md bg-rose-500 text-white text-[10px] font-black">
+                                                -{{ $package->discount_percentage }}%
+                                            </span>
+                                        </div>
+                                        <div class="font-black text-emerald-700 text-sm">
+                                            Rp {{ number_format($package->price_per_person, 0, ',', '.') }}
+                                            <span class="text-[11px] font-normal text-stone-400">/siswa</span>
+                                        </div>
+                                    </div>
+                                @else
+                                    <span class="font-bold text-emerald-700">
+                                        Rp {{ number_format($package->price_per_person, 0, ',', '.') }}
+                                        <span class="text-[11px] font-normal text-stone-400">/orang</span>
+                                    </span>
+                                @endif
                             </td>
 
                             {{-- Minimal Peserta --}}

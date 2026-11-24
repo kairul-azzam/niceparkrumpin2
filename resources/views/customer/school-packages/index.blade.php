@@ -52,6 +52,15 @@
                             </div>
                         @endif
 
+                        @if ($package->hasDiscount())
+                            <div class="absolute top-3.5 left-3.5 z-10">
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-black bg-rose-600 text-white shadow-md flex items-center gap-1">
+                                    <span>🔥</span>
+                                    <span>HEMAT {{ $package->discount_percentage }}%</span>
+                                </span>
+                            </div>
+                        @endif
+
                         <div class="absolute top-3.5 right-3.5">
                             <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white/95 backdrop-blur-xs text-stone-800 shadow-sm border border-stone-200">
                                 Min. {{ $package->minimum_participants }} Peserta
@@ -72,11 +81,27 @@
 
                         <div class="pt-4 border-t border-stone-100 flex items-end justify-between">
                             <div>
-                                <span class="text-[11px] font-medium text-stone-400 uppercase tracking-wider block">Harga per Peserta</span>
-                                <span class="text-xl font-black text-emerald-700">
-                                    Rp {{ number_format($package->price_per_person, 0, ',', '.') }}
-                                </span>
-                                <span class="text-[11px] text-stone-400">/orang</span>
+                                @if ($package->hasDiscount())
+                                    <span class="text-[10px] font-bold text-rose-600 uppercase tracking-wider block">Tarif Promo Rombongan</span>
+                                    <div class="flex items-baseline gap-1.5 flex-wrap">
+                                        <span class="text-xs line-through text-stone-400 font-bold">
+                                            Rp {{ number_format($package->original_price_per_person, 0, ',', '.') }}
+                                        </span>
+                                        <span class="text-xl font-black text-rose-600">
+                                            Rp {{ number_format($package->price_per_person, 0, ',', '.') }}
+                                        </span>
+                                        <span class="text-[11px] text-stone-400">/siswa</span>
+                                    </div>
+                                    <span class="text-[10px] font-semibold text-emerald-700 block mt-0.5">
+                                        Hemat Rp {{ number_format($package->savings_per_person, 0, ',', '.') }}/siswa
+                                    </span>
+                                @else
+                                    <span class="text-[11px] font-medium text-stone-400 uppercase tracking-wider block">Harga per Peserta</span>
+                                    <span class="text-xl font-black text-emerald-700">
+                                        Rp {{ number_format($package->price_per_person, 0, ',', '.') }}
+                                    </span>
+                                    <span class="text-[11px] text-stone-400">/orang</span>
+                                @endif
                             </div>
 
                             <a href="{{ route('school-packages.show', $package) }}"

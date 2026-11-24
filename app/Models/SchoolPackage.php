@@ -18,6 +18,7 @@ class SchoolPackage extends Model
         'name',
         'description',
         'price_per_person',
+        'original_price_per_person',
         'minimum_participants',
         'image',
     ];
@@ -28,8 +29,9 @@ class SchoolPackage extends Model
     protected function casts(): array
     {
         return [
-            'price_per_person'     => 'decimal:2',
-            'minimum_participants' => 'integer',
+            'price_per_person'          => 'decimal:2',
+            'original_price_per_person' => 'decimal:2',
+            'minimum_participants'      => 'integer',
         ];
     }
 
@@ -48,6 +50,38 @@ class SchoolPackage extends Model
     // ==========================================
     // Helper Methods
     // ==========================================
+
+    /**
+     * Cek apakah paket sekolah ini sedang mendapatkan diskon per peserta.
+     */
+    public function hasDiscount(): bool
+    {
+        return ! is_null($this->original_price_per_person) && (float) $this->original_price_per_person > (float) $this->price_per_person;
+    }
+
+    /**
+     * Menghitung persentase diskon per peserta (contoh: 15%).
+     */
+    public function getDiscountPercentageAttribute(): int
+    {
+        if (! $this->hasDiscount()) {
+            return 0;
+        }
+
+        return (int) round((($this->original_price_per_person - $this->price_per_person) / $this->original_price_per_person) * 100);
+    }
+
+    /**
+     * Nominal penghematan per peserta.
+     */
+    public function getSavingsPerPersonAttribute(): float
+    {
+        if (! $this->hasDiscount()) {
+            return 0.0;
+        }
+
+        return (float) ($this->original_price_per_person - $this->price_per_person);
+    }
 
     /**
      * Hitung total harga untuk sejumlah peserta.

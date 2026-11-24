@@ -84,9 +84,23 @@
                                 </div>
                                 <div>
                                     <h4 class="font-bold text-sm text-stone-900">{{ $ticket->name }}</h4>
-                                    <div class="text-xs font-extrabold text-emerald-700 mt-0.5">
-                                        Rp {{ number_format($ticket->price, 0, ',', '.') }}
-                                        <span class="font-normal text-stone-400">/orang</span>
+                                    <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                                        @if ($ticket->hasDiscount())
+                                            <span class="text-[11px] line-through text-stone-400 font-semibold">
+                                                Rp {{ number_format($ticket->original_price, 0, ',', '.') }}
+                                            </span>
+                                            <span class="px-1.5 py-0.2 rounded bg-rose-500 text-white text-[10px] font-black">
+                                                -{{ $ticket->discount_percentage }}%
+                                            </span>
+                                            <span class="text-xs font-black text-rose-600">
+                                                Rp {{ number_format($ticket->price, 0, ',', '.') }}
+                                            </span>
+                                        @else
+                                            <span class="text-xs font-extrabold text-emerald-700">
+                                                Rp {{ number_format($ticket->price, 0, ',', '.') }}
+                                            </span>
+                                        @endif
+                                        <span class="font-normal text-stone-400 text-[11px]">/orang</span>
                                     </div>
                                     <div class="text-[11px] text-stone-400 mt-0.5">Sisa stok: {{ number_format($ticket->stock) }} tiket</div>
                                 </div>

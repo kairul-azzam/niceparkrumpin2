@@ -20,11 +20,12 @@ class TicketRequest extends FormRequest
     public function rules(): array
     {
         $rules = [
-            'name'        => ['required', 'string', 'max:255'],
-            'description' => ['required', 'string'],
-            'price'       => ['required', 'numeric', 'min:0'],
-            'stock'       => ['required', 'integer', 'min:0'],
-            'image'       => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'], // Maks 2MB
+            'name'           => ['required', 'string', 'max:255'],
+            'description'    => ['required', 'string'],
+            'price'          => ['required', 'numeric', 'min:0'],
+            'original_price' => ['nullable', 'numeric', 'min:0', 'gte:price'],
+            'stock'          => ['required', 'integer', 'min:0'],
+            'image'          => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'], // Maks 2MB
         ];
 
         return $rules;
@@ -39,9 +40,12 @@ class TicketRequest extends FormRequest
             'name.required'        => 'Nama tiket wajib diisi.',
             'name.max'             => 'Nama tiket maksimal 255 karakter.',
             'description.required' => 'Deskripsi tiket wajib diisi.',
-            'price.required'       => 'Harga tiket wajib diisi.',
-            'price.numeric'        => 'Harga tiket harus berupa angka.',
-            'price.min'            => 'Harga tiket tidak boleh bernilai negatif.',
+            'price.required'              => 'Harga tiket wajib diisi.',
+            'price.numeric'               => 'Harga tiket harus berupa angka.',
+            'price.min'                   => 'Harga tiket tidak boleh bernilai negatif.',
+            'original_price.numeric'      => 'Harga sebelum diskon harus berupa angka.',
+            'original_price.min'          => 'Harga sebelum diskon tidak boleh bernilai negatif.',
+            'original_price.gte'          => 'Harga sebelum diskon (harga coret) harus lebih besar atau sama dengan harga tiket jual.',
             'stock.required'       => 'Jumlah stok tiket wajib diisi.',
             'stock.integer'        => 'Jumlah stok harus berupa bilangan bulat.',
             'stock.min'            => 'Jumlah stok tidak boleh bernilai negatif.',

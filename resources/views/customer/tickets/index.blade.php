@@ -36,6 +36,16 @@
                             </div>
                         @endif
 
+                        {{-- Badge Diskon Promo (Kiri Atas) --}}
+                        @if ($ticket->hasDiscount())
+                            <div class="absolute top-3.5 left-3.5 z-10">
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-black bg-rose-600 text-white shadow-md flex items-center gap-1">
+                                    <span>🔥</span>
+                                    <span>HEMAT {{ $ticket->discount_percentage }}%</span>
+                                </span>
+                            </div>
+                        @endif
+
                         {{-- Badge Ketersediaan Stok --}}
                         <div class="absolute top-3.5 right-3.5">
                             @if ($ticket->stock > 10)
@@ -67,11 +77,27 @@
 
                         <div class="pt-4 border-t border-stone-100 flex items-end justify-between">
                             <div>
-                                <span class="text-[11px] font-medium text-stone-400 uppercase tracking-wider block">Harga Tiket</span>
-                                <span class="text-xl font-black text-emerald-700">
-                                    Rp {{ number_format($ticket->price, 0, ',', '.') }}
-                                </span>
-                                <span class="text-[11px] text-stone-400">/orang</span>
+                                @if ($ticket->hasDiscount())
+                                    <span class="text-[10px] font-bold text-rose-600 uppercase tracking-wider block">Harga Promo</span>
+                                    <div class="flex items-baseline gap-1.5 flex-wrap">
+                                        <span class="text-xs line-through text-stone-400 font-bold">
+                                            Rp {{ number_format($ticket->original_price, 0, ',', '.') }}
+                                        </span>
+                                        <span class="text-xl font-black text-rose-600">
+                                            Rp {{ number_format($ticket->price, 0, ',', '.') }}
+                                        </span>
+                                        <span class="text-[11px] text-stone-400">/orang</span>
+                                    </div>
+                                    <span class="text-[10px] font-semibold text-emerald-700 block mt-0.5">
+                                        Hemat Rp {{ number_format($ticket->savings_amount, 0, ',', '.') }}
+                                    </span>
+                                @else
+                                    <span class="text-[11px] font-medium text-stone-400 uppercase tracking-wider block">Harga Tiket</span>
+                                    <span class="text-xl font-black text-emerald-700">
+                                        Rp {{ number_format($ticket->price, 0, ',', '.') }}
+                                    </span>
+                                    <span class="text-[11px] text-stone-400">/orang</span>
+                                @endif
                             </div>
 
                             <a href="{{ route('tickets.show', $ticket) }}"

@@ -18,6 +18,7 @@ class Ticket extends Model
         'name',
         'description',
         'price',
+        'original_price',
         'stock',
         'image',
     ];
@@ -28,8 +29,9 @@ class Ticket extends Model
     protected function casts(): array
     {
         return [
-            'price' => 'decimal:2',
-            'stock' => 'integer',
+            'price'          => 'decimal:2',
+            'original_price' => 'decimal:2',
+            'stock'          => 'integer',
         ];
     }
 
@@ -48,6 +50,38 @@ class Ticket extends Model
     // ==========================================
     // Helper Methods
     // ==========================================
+
+    /**
+     * Cek apakah tiket ini sedang mendapatkan diskon potongan harga.
+     */
+    public function hasDiscount(): bool
+    {
+        return ! is_null($this->original_price) && (float) $this->original_price > (float) $this->price;
+    }
+
+    /**
+     * Menghitung persentase diskon (contoh: 20%).
+     */
+    public function getDiscountPercentageAttribute(): int
+    {
+        if (! $this->hasDiscount()) {
+            return 0;
+        }
+
+        return (int) round((($this->original_price - $this->price) / $this->original_price) * 100);
+    }
+
+    /**
+     * Menghitung nominal rupiah yang dihemat pembeli.
+     */
+    public function getSavingsAmountAttribute(): float
+    {
+        if (! $this->hasDiscount()) {
+            return 0.0;
+        }
+
+        return (float) ($this->original_price - $this->price);
+    }
 
     /**
      * Cek apakah stok tiket cukup untuk jumlah yang diminta.

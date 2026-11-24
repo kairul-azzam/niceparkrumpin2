@@ -29,6 +29,15 @@
                     </div>
                 @endif
 
+                @if ($ticket->hasDiscount())
+                    <div class="absolute top-4 left-4 z-10">
+                        <span class="px-3.5 py-1.5 rounded-full text-xs font-black bg-rose-600 text-white shadow-md flex items-center gap-1.5">
+                            <span>🔥</span>
+                            <span>PROMO HEMAT {{ $ticket->discount_percentage }}%</span>
+                        </span>
+                    </div>
+                @endif
+
                 <div class="absolute top-4 right-4">
                     @if ($ticket->stock > 0)
                         <span class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-600 text-white shadow-md">
@@ -85,16 +94,48 @@
                     </h1>
                 </div>
 
-                {{-- Harga --}}
-                <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/70 flex items-baseline justify-between">
-                    <span class="text-xs font-semibold text-stone-500 uppercase">Tarif Masuk</span>
-                    <div class="text-right">
-                        <span class="text-2xl sm:text-3xl font-black text-emerald-700">
-                            Rp {{ number_format($ticket->price, 0, ',', '.') }}
-                        </span>
-                        <span class="text-xs text-stone-400">/orang</span>
+                {{-- Harga & Diskon --}}
+                @if ($ticket->hasDiscount())
+                    <div class="p-5 rounded-2xl bg-gradient-to-br from-rose-50 to-orange-50/50 border border-rose-200 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-rose-700 uppercase tracking-wider flex items-center gap-1">
+                                <span>⚡</span>
+                                <span>Tarif Promo Terbatas</span>
+                            </span>
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-black bg-rose-600 text-white shadow-xs">
+                                HEMAT {{ $ticket->discount_percentage }}%
+                            </span>
+                        </div>
+                        <div class="flex items-baseline justify-between pt-1">
+                            <span class="text-xs text-stone-500">Harga Normal:</span>
+                            <span class="text-sm line-through text-stone-400 font-bold">
+                                Rp {{ number_format($ticket->original_price, 0, ',', '.') }}
+                            </span>
+                        </div>
+                        <div class="flex items-baseline justify-between pt-1.5 border-t border-rose-200/60">
+                            <span class="text-xs font-bold text-stone-800">Tarif Sekarang:</span>
+                            <div class="text-right">
+                                <span class="text-2xl sm:text-3xl font-black text-rose-600">
+                                    Rp {{ number_format($ticket->price, 0, ',', '.') }}
+                                </span>
+                                <span class="text-xs text-stone-400">/orang</span>
+                            </div>
+                        </div>
+                        <div class="text-right text-[11px] text-emerald-700 font-bold pt-0.5">
+                            ✨ Anda hemat Rp {{ number_format($ticket->savings_amount, 0, ',', '.') }} per tiket
+                        </div>
                     </div>
-                </div>
+                @else
+                    <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/70 flex items-baseline justify-between">
+                        <span class="text-xs font-semibold text-stone-500 uppercase">Tarif Masuk</span>
+                        <div class="text-right">
+                            <span class="text-2xl sm:text-3xl font-black text-emerald-700">
+                                Rp {{ number_format($ticket->price, 0, ',', '.') }}
+                            </span>
+                            <span class="text-xs text-stone-400">/orang</span>
+                        </div>
+                    </div>
+                @endif
 
                 {{-- Status Tindakan Pemesanan --}}
                 @if ($ticket->stock <= 0)

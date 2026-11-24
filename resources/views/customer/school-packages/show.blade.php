@@ -29,6 +29,15 @@
                     </div>
                 @endif
 
+                @if ($schoolPackage->hasDiscount())
+                    <div class="absolute top-4 left-4 z-10">
+                        <span class="px-3.5 py-1.5 rounded-full text-xs font-black bg-rose-600 text-white shadow-md flex items-center gap-1.5">
+                            <span>🔥</span>
+                            <span>PROMO HEMAT {{ $schoolPackage->discount_percentage }}%</span>
+                        </span>
+                    </div>
+                @endif
+
                 <div class="absolute top-4 right-4">
                     <span class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-teal-800 text-white shadow-md">
                         Minimal {{ $schoolPackage->minimum_participants }} Siswa
@@ -76,16 +85,48 @@
                     </h1>
                 </div>
 
-                {{-- Harga Pokok --}}
-                <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/70 flex items-baseline justify-between">
-                    <span class="text-xs font-semibold text-stone-500 uppercase">Tarif per Peserta</span>
-                    <div class="text-right">
-                        <span class="text-2xl sm:text-3xl font-black text-emerald-700">
-                            Rp {{ number_format($schoolPackage->price_per_person, 0, ',', '.') }}
-                        </span>
-                        <span class="text-xs text-stone-400">/siswa</span>
+                {{-- Harga & Diskon --}}
+                @if ($schoolPackage->hasDiscount())
+                    <div class="p-5 rounded-2xl bg-gradient-to-br from-rose-50 to-orange-50/50 border border-rose-200 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-rose-700 uppercase tracking-wider flex items-center gap-1">
+                                <span>⚡</span>
+                                <span>Tarif Promo Khusus Rombongan</span>
+                            </span>
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-black bg-rose-600 text-white shadow-xs">
+                                HEMAT {{ $schoolPackage->discount_percentage }}%
+                            </span>
+                        </div>
+                        <div class="flex items-baseline justify-between pt-1">
+                            <span class="text-xs text-stone-500">Tarif Normal:</span>
+                            <span class="text-sm line-through text-stone-400 font-bold">
+                                Rp {{ number_format($schoolPackage->original_price_per_person, 0, ',', '.') }}
+                            </span>
+                        </div>
+                        <div class="flex items-baseline justify-between pt-1.5 border-t border-rose-200/60">
+                            <span class="text-xs font-bold text-stone-800">Tarif Promo:</span>
+                            <div class="text-right">
+                                <span class="text-2xl sm:text-3xl font-black text-rose-600">
+                                    Rp {{ number_format($schoolPackage->price_per_person, 0, ',', '.') }}
+                                </span>
+                                <span class="text-xs text-stone-400">/siswa</span>
+                            </div>
+                        </div>
+                        <div class="text-right text-[11px] text-emerald-700 font-bold pt-0.5">
+                            ✨ Sekolah hemat Rp {{ number_format($schoolPackage->savings_per_person, 0, ',', '.') }} per siswa!
+                        </div>
                     </div>
-                </div>
+                @else
+                    <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/70 flex items-baseline justify-between">
+                        <span class="text-xs font-semibold text-stone-500 uppercase">Tarif per Peserta</span>
+                        <div class="text-right">
+                            <span class="text-2xl sm:text-3xl font-black text-emerald-700">
+                                Rp {{ number_format($schoolPackage->price_per_person, 0, ',', '.') }}
+                            </span>
+                            <span class="text-xs text-stone-400">/siswa</span>
+                        </div>
+                    </div>
+                @endif
 
                 {{-- Kalkulator Simulasi Biaya Cepat (Front-end Interaktif) --}}
                 <div class="p-5 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 space-y-3">

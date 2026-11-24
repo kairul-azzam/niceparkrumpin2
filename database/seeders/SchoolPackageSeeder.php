@@ -14,18 +14,20 @@ class SchoolPackageSeeder extends Seeder
     {
         $packages = [
             [
-                'name'                 => 'Paket Edukasi Alam',
-                'description'          => 'Paket kunjungan edukatif yang mengenalkan siswa pada keanekaragaman hayati dan lingkungan alam. Termasuk pemandu, sesi belajar, dan makan siang. Cocok untuk SD dan SMP.',
-                'price_per_person'     => 65000,
-                'minimum_participants' => 30,
-                'image'                => null,
+                'name'                      => 'Paket Edukasi Alam',
+                'description'               => 'Paket kunjungan edukatif yang mengenalkan siswa pada keanekaragaman hayati dan lingkungan alam. Termasuk pemandu, sesi belajar, dan makan siang. Cocok untuk SD dan SMP.',
+                'price_per_person'          => 55000,
+                'original_price_per_person' => 70000, // Diskon promo 21%
+                'minimum_participants'      => 30,
+                'image'                     => null,
             ],
             [
-                'name'                 => 'Paket Outbound Pelajar',
-                'description'          => 'Paket outbound dengan berbagai aktivitas fisik dan permainan tim yang membangun kerjasama antar siswa. Termasuk instruktur berpengalaman, peralatan, dan snack. Cocok untuk SMP dan SMA.',
-                'price_per_person'     => 85000,
-                'minimum_participants' => 40,
-                'image'                => null,
+                'name'                      => 'Paket Outbound Pelajar',
+                'description'               => 'Paket outbound dengan berbagai aktivitas fisik dan permainan tim yang membangun kerjasama antar siswa. Termasuk instruktur berpengalaman, peralatan, dan snack. Cocok untuk SMP dan SMA.',
+                'price_per_person'          => 85000,
+                'original_price_per_person' => null,
+                'minimum_participants'      => 40,
+                'image'                     => null,
             ],
             [
                 'name'                 => 'Paket Studi Lingkungan',
