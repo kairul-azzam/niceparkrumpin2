@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Http\Requests\Admin;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class TicketRequest extends FormRequest
+{
+    /**
+     * Pastikan hanya admin yang dapat mengirim request ini.
+     */
+    public function authorize(): bool
+    {
+        return $this->user() && $this->user()->isAdmin();
+    }
+
+    /**
+     * Aturan validasi untuk tambah/edit tiket umum.
+     */
+    public function rules(): array
+    {
+        $rules = [
+            'name'        => ['required', 'string', 'max:255'],
+            'description' => ['required', 'string'],
+            'price'       => ['required', 'numeric', 'min:0'],
+            'stock'       => ['required', 'integer', 'min:0'],
+            'image'       => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'], // Maks 2MB
+        ];
+
+        return $rules;
+    }
+
+    /**
+     * Pesan validasi dalam Bahasa Indonesia yang ramah.
+     */
+    public function messages(): array
+    {
+        return [
+            'name.required'        => 'Nama tiket wajib diisi.',
+            'name.max'             => 'Nama tiket maksimal 255 karakter.',
+            'description.required' => 'Deskripsi tiket wajib diisi.',
+            'price.required'       => 'Harga tiket wajib diisi.',
+            'price.numeric'        => 'Harga tiket harus berupa angka.',
+            'price.min'            => 'Harga tiket tidak boleh bernilai negatif.',
+            'stock.required'       => 'Jumlah stok tiket wajib diisi.',
+            'stock.integer'        => 'Jumlah stok harus berupa bilangan bulat.',
+            'stock.min'            => 'Jumlah stok tidak boleh bernilai negatif.',
+            'image.image'          => 'File yang diunggah harus berupa gambar.',
+            'image.mimes'          => 'Format gambar yang diperbolehkan hanya JPG, JPEG, PNG, atau WEBP.',
+            'image.max'            => 'Ukuran gambar maksimal adalah 2MB.',
+        ];
+    }
+}
