@@ -26,6 +26,7 @@ class SchoolPackageRequest extends FormRequest
             'original_price_per_person' => ['nullable', 'numeric', 'min:0', 'gte:price_per_person'],
             'minimum_participants'      => ['required', 'integer', 'min:1'],
             'image'                     => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'image_position'            => ['nullable', 'string', 'max:30', 'regex:/^(\d{1,3}% \d{1,3}%|center|top|bottom|left|right)$/'],
         ];
     }
 

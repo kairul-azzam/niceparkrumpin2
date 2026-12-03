@@ -15,6 +15,8 @@ class AdminPaymentController extends Controller
     public function index(Request $request): View
     {
         $status = $request->query('status');
+        $search = trim((string) $request->query('search', ''));
+        $perPage = $this->resolvePerPage($request, 10);
 
         // Eager load order.user dan schoolApplication.user untuk efisiensi
         $paymentsQuery = Payment::with([
@@ -27,8 +29,26 @@ class AdminPaymentController extends Controller
             $paymentsQuery->where('payment_status', $status);
         }
 
-        $payments = $paymentsQuery->paginate(15)->withQueryString();
+        if ($search !== '') {
+            $paymentsQuery->where(function ($q) use ($search) {
+                $q->where('transaction_id', 'like', "%{$search}%")
+                  ->orWhere('payment_method', 'like', "%{$search}%")
+                  ->orWhereHas('order.user', function ($uq) use ($search) {
+                      $uq->where('name', 'like', "%{$search}%")
+                         ->orWhere('email', 'like', "%{$search}%");
+                  })
+                  ->orWhereHas('schoolApplication', function ($sq) use ($search) {
+                      $sq->where('school_name', 'like', "%{$search}%")
+                         ->orWhereHas('user', function ($uq) use ($search) {
+                             $uq->where('name', 'like', "%{$search}%")
+                                ->orWhere('email', 'like', "%{$search}%");
+                         });
+                  });
+            });
+        }
 
-        return view('admin.payments.index', compact('payments', 'status'));
+        $payments = $paymentsQuery->paginate($perPage)->withQueryString();
+
+        return view('admin.payments.index', compact('payments', 'status', 'search', 'perPage'));
     }
 }

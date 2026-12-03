@@ -21,6 +21,7 @@ class SchoolPackage extends Model
         'original_price_per_person',
         'minimum_participants',
         'image',
+        'image_position',
     ];
 
     /**

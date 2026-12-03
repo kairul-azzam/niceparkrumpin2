@@ -15,6 +15,8 @@ class AdminOrderController extends Controller
     public function index(Request $request): View
     {
         $status = $request->query('status');
+        $search = trim((string) $request->query('search', ''));
+        $perPage = $this->resolvePerPage($request, 10);
 
         // Eager loading user, orderDetails.ticket, payment, dan eTicket untuk mencegah N+1 Query
         $ordersQuery = Order::with(['user', 'orderDetails.ticket', 'payment', 'eTicket'])
@@ -24,9 +26,26 @@ class AdminOrderController extends Controller
             $ordersQuery->where('status', $status);
         }
 
-        $orders = $ordersQuery->paginate(10)->withQueryString();
+        if ($search !== '') {
+            $numericId = preg_replace('/\D+/', '', $search);
+            $ordersQuery->where(function ($q) use ($search, $numericId) {
+                if ($numericId !== '') {
+                    $q->orWhere('id', (int) $numericId);
+                }
+                $q->orWhereHas('user', function ($uq) use ($search) {
+                    $uq->where('name', 'like', "%{$search}%")
+                       ->orWhere('email', 'like', "%{$search}%");
+                })->orWhereHas('orderDetails.ticket', function ($tq) use ($search) {
+                    $tq->where('name', 'like', "%{$search}%");
+                })->orWhereHas('eTicket', function ($eq) use ($search) {
+                    $eq->where('ticket_code', 'like', "%{$search}%");
+                });
+            });
+        }
 
-        return view('admin.orders.index', compact('orders', 'status'));
+        $orders = $ordersQuery->paginate($perPage)->withQueryString();
+
+        return view('admin.orders.index', compact('orders', 'status', 'search', 'perPage'));
     }
 
     /**

@@ -3,7 +3,6 @@
     $owner = $isOrder ? $eTicket->order : $eTicket->schoolApplication;
     $user = $owner ? $owner->user : null;
     $visitDate = $owner ? $owner->visit_date : null;
-    $qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" . urlencode($eTicket->ticket_code);
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -11,6 +10,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Cetak E-Ticket {{ $eTicket->ticket_code }} - The Nice Park Rumpin</title>
+    @vite(['resources/js/app.js'])
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
         body { background: #f5f5f4; padding: 24px; color: #1c1917; }
@@ -24,7 +24,7 @@
         .ticket-body { padding: 24px; }
         .ticket-row { display: flex; gap: 20px; align-items: center; }
         .ticket-qr { width: 140px; text-align: center; }
-        .ticket-qr img { width: 120px; height: 120px; border: 1px solid #d6d3d1; padding: 4px; border-radius: 8px; }
+        .ticket-qr img, .qr-print-img { width: 120px; height: 120px; border: 1px solid #d6d3d1; padding: 4px; border-radius: 8px; }
         .ticket-info { flex: 1; font-size: 12px; line-height: 1.6; }
         .info-group { margin-bottom: 12px; }
         .info-label { font-size: 10px; color: #78716c; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; }
@@ -61,7 +61,14 @@
         <div class="ticket-body">
             <div class="ticket-row">
                 <div class="ticket-qr">
-                    <img src="{{ $qrUrl }}" alt="QR Code">
+                    <div data-qr-value="{{ $eTicket->ticket_code }}"
+                         data-qr-size="240"
+                         data-qr-img-class="qr-print-img"
+                         style="display:flex;justify-content:center;">
+                        <div style="width:120px;height:120px;border:1px solid #d6d3d1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#78716c;">
+                            Memuat QR...
+                        </div>
+                    </div>
                     <div style="font-size: 9px; color: #78716c; margin-top: 4px;">Pindai di Gerbang</div>
                 </div>
 

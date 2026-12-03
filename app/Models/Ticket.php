@@ -21,6 +21,7 @@ class Ticket extends Model
         'original_price',
         'stock',
         'image',
+        'image_position',
     ];
 
     /**

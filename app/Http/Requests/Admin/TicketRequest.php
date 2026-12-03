@@ -26,6 +26,7 @@ class TicketRequest extends FormRequest
             'original_price' => ['nullable', 'numeric', 'min:0', 'gte:price'],
             'stock'          => ['required', 'integer', 'min:0'],
             'image'          => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'], // Maks 2MB
+            'image_position' => ['nullable', 'string', 'max:30', 'regex:/^(\d{1,3}% \d{1,3}%|center|top|bottom|left|right)$/'],
         ];
 
         return $rules;

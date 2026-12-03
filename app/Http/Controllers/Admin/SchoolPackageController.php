@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SchoolPackageRequest;
 use App\Models\SchoolPackage;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\View\View;
 
@@ -14,12 +15,23 @@ class SchoolPackageController extends Controller
     /**
      * Menampilkan daftar semua paket kunjungan sekolah.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        // Eager load withCount schoolApplications untuk mencegah N+1 Query
-        $packages = SchoolPackage::withCount('schoolApplications')->latest()->paginate(10);
+        $search = trim((string) $request->query('search', ''));
+        $perPage = $this->resolvePerPage($request, 10);
 
-        return view('admin.school-packages.index', compact('packages'));
+        $packages = SchoolPackage::withCount('schoolApplications')
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                      ->orWhere('description', 'like', "%{$search}%");
+                });
+            })
+            ->latest()
+            ->paginate($perPage)
+            ->withQueryString();
+
+        return view('admin.school-packages.index', compact('packages', 'search', 'perPage'));
     }
 
     /**

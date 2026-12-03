@@ -1,173 +1,259 @@
 @extends('layouts.app')
 
-@section('title', 'Beranda - The Nice Park Rumpin')
+@section('title', 'The Nice Park Rumpin - Seluncuran Pelangi & Taman Bermain')
 
 @section('content')
-{{-- Hero Section --}}
-<section class="relative bg-gradient-to-b from-emerald-900 via-emerald-800 to-emerald-950 text-white overflow-hidden py-16 sm:py-24">
-    {{-- Decorative Background Elements --}}
-    <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]"></div>
-    <div class="absolute -top-24 -right-24 w-96 h-96 bg-emerald-500 rounded-full blur-3xl opacity-20"></div>
+{{-- HERO --}}
+<section class="hero-slide">
+    <div class="hero-sun" aria-hidden="true"></div>
+    <div class="park-shell hero-grid">
+        <div data-parallax-speed="-0.4">
+            <h1 class="hero-title">THE NICE PARK <br> RUMPIN</h1>
+            <p class="hero-lead">Beli tiket online, lalu tunjukkan kode QR di pintu masuk. Cocok untuk keluarga maupun rombongan sekolah.</p>
+            <div class="mt-8 flex flex-col gap-4 sm:flex-row">
+                <a href="{{ route('tickets.index') }}" class="park-button park-button-primary park-button-primary-bordered">Pesan tiket</a>
+                <a href="{{ route('school-packages.index') }}" class="park-button park-button-light">Lihat paket sekolah</a>
+            </div>
+            <div class="hero-sign">
+                <b>Jam buka</b>
+                <span>Senin - Jumat &nbsp;08.00 - 17.00 WIB</span>
+                <span>Sabtu - Minggu &nbsp;07.30 - 18.00 WIB</span>
+            </div>
+        </div>
 
-    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center sm:text-left">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div class="lg:col-span-7 space-y-6">
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-800/80 border border-emerald-700/60 text-xs font-semibold text-emerald-200">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    Wisata Alam & Edukasi Terbaik di Rumpin, Bogor
-                </div>
-
-                <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight text-white">
-                    Pesan Tiket & Rencanakan Kunjungan Sekolah Anda.
-                </h1>
-
-                <p class="text-base sm:text-lg text-emerald-100 max-w-2xl leading-relaxed font-normal">
-                    Nikmati keindahan panorama alam, beragam wahana bermain ramah keluarga, serta fasilitas edukasi terlengkap. Beli tiket umum langsung atau ajukan paket rombongan sekolah secara online dengan mudah.
-                </p>
-
-                <div class="flex flex-col sm:flex-row gap-3 pt-2">
-                    <a href="{{ route('tickets.index') }}"
-                       class="inline-flex items-center justify-center px-6 py-3.5 rounded-xl font-bold text-emerald-950 bg-emerald-300 hover:bg-emerald-200 shadow-lg shadow-emerald-900/30 transition text-sm">
-                        🎟️ Pesan Tiket Umum
-                    </a>
-                    <a href="{{ route('school-packages.index') }}"
-                       class="inline-flex items-center justify-center px-6 py-3.5 rounded-xl font-semibold text-white bg-emerald-800/80 hover:bg-emerald-700/80 border border-emerald-600/40 transition text-sm">
-                        🎒 Ajukan Paket Sekolah
-                    </a>
-                </div>
-
-                {{-- Key Selling Points --}}
-                <div class="pt-6 grid grid-cols-3 gap-4 border-t border-emerald-700/50 text-emerald-200 text-xs">
-                    <div>
-                        <div class="text-lg font-bold text-white">100% Online</div>
-                        <div class="text-emerald-300">Tanpa antre di loket</div>
-                    </div>
-                    <div>
-                        <div class="text-lg font-bold text-white">Midtrans Snap</div>
-                        <div class="text-emerald-300">Bayar instan aman</div>
-                    </div>
-                    <div>
-                        <div class="text-lg font-bold text-white">E-Ticket</div>
-                        <div class="text-emerald-300">Langsung scan di pintu</div>
-                    </div>
+        <div class="hero-photo" data-parallax-speed="-0.4">
+            <div class="hero-photo__frame">
+                <i class="hero-photo__ribbon" aria-hidden="true"></i>
+                <div class="hero-photo__img">
+                    <img src="{{ asset('images/the-nice-park-hero.png') }}" alt="Seluncuran pelangi di The Nice Park Rumpin">
                 </div>
             </div>
+        </div>
+    </div>
+    <svg class="hero-hill" viewBox="0 0 1440 84" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 84V46C170 8 330 8 520 40S900 84 1100 52 1340 12 1440 30V84Z" fill="#2E7D32"/>
+    </svg>
+</section>
 
-            {{-- Hero Visual Card --}}
-            <div class="lg:col-span-5">
-                <div class="bg-white/10 backdrop-blur-md rounded-3xl p-6 border border-white/15 shadow-2xl text-stone-900">
-                    <div class="bg-white rounded-2xl p-6 shadow-sm space-y-4">
-                        <div class="flex items-center justify-between pb-3 border-b border-stone-100">
-                            <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider">Tiket Populer Hari Ini</span>
-                            <span class="text-xs font-semibold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">Tersedia</span>
-                        </div>
+{{-- TIKET DI ATAS RUMPUT --}}
+<section class="on-grass pb-24 pt-10">
+    <div class="park-shell">
+        <div class="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <h2 class="max-w-xl font-serif text-4xl font-extrabold leading-[1.05] sm:text-5xl">Tiket dan paket yang sedang dijual</h2>
+            <a href="{{ route('tickets.index') }}" class="park-button park-button-primary self-start !min-h-11 sm:self-auto">Semua tiket</a>
+        </div>
 
-                        <div class="space-y-3">
-                            @forelse ($featuredTickets as $item)
-                                <a href="{{ route('tickets.show', $item) }}" class="p-3 rounded-xl bg-stone-50 hover:bg-emerald-50/60 border border-stone-200/60 transition flex items-center justify-between group">
-                                    <div>
-                                        <div class="flex items-center gap-1.5">
-                                            <span class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Tiket Umum</span>
-                                            @if ($item->hasDiscount())
-                                                <span class="px-1.5 py-0.2 rounded bg-rose-500 text-white text-[9px] font-black">-{{ $item->discount_percentage }}%</span>
-                                            @endif
-                                        </div>
-                                        <h4 class="font-bold text-sm text-stone-900 group-hover:text-emerald-800">{{ $item->name }}</h4>
-                                        <p class="text-xs text-stone-500 line-clamp-1">{{ $item->description }}</p>
-                                    </div>
-                                    <div class="text-right shrink-0 ml-3">
-                                        @if ($item->hasDiscount())
-                                            <div class="text-[10px] line-through text-stone-400 font-semibold">Rp {{ number_format($item->original_price, 0, ',', '.') }}</div>
-                                            <div class="font-extrabold text-sm text-rose-600">Rp {{ number_format($item->price, 0, ',', '.') }}</div>
-                                        @else
-                                            <div class="font-extrabold text-sm text-emerald-700">Rp {{ number_format($item->price, 0, ',', '.') }}</div>
-                                        @endif
-                                        <div class="text-[10px] text-stone-400">/orang</div>
-                                    </div>
-                                </a>
-                            @empty
-                                <div class="text-xs text-stone-400 text-center py-2">Belum ada tiket umum aktif</div>
-                            @endforelse
-
-                            @foreach ($featuredPackages as $pkg)
-                                <a href="{{ route('school-packages.show', $pkg) }}" class="p-3 rounded-xl bg-teal-50/50 hover:bg-teal-50 border border-teal-200/60 transition flex items-center justify-between group">
-                                    <div>
-                                        <div class="flex items-center gap-1.5">
-                                            <span class="text-[10px] font-bold text-teal-800 uppercase tracking-wider">Paket Sekolah</span>
-                                            @if ($pkg->hasDiscount())
-                                                <span class="px-1.5 py-0.2 rounded bg-rose-500 text-white text-[9px] font-black">-{{ $pkg->discount_percentage }}%</span>
-                                            @endif
-                                        </div>
-                                        <h4 class="font-bold text-sm text-stone-900 group-hover:text-teal-900">{{ $pkg->name }}</h4>
-                                        <p class="text-xs text-stone-500 line-clamp-1">Min. {{ $pkg->minimum_participants }} siswa</p>
-                                    </div>
-                                    <div class="text-right shrink-0 ml-3">
-                                        @if ($pkg->hasDiscount())
-                                            <div class="text-[10px] line-through text-stone-400 font-semibold">Rp {{ number_format($pkg->original_price_per_person, 0, ',', '.') }}</div>
-                                            <div class="font-extrabold text-sm text-rose-600">Rp {{ number_format($pkg->price_per_person, 0, ',', '.') }}</div>
-                                        @else
-                                            <div class="font-extrabold text-sm text-teal-800">Rp {{ number_format($pkg->price_per_person, 0, ',', '.') }}</div>
-                                        @endif
-                                        <div class="text-[10px] text-stone-400">/siswa</div>
-                                    </div>
-                                </a>
-                            @endforeach
-                        </div>
-
-                        <a href="{{ route('tickets.index') }}"
-                           class="block w-full py-2.5 text-center text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-xl transition">
-                            Lihat Semua Tiket & Paket &rarr;
-                        </a>
+        <div class="grid grid-cols-1 gap-8 xl:grid-cols-2">
+            @forelse ($featuredTickets as $item)
+                <a href="{{ route('tickets.show', $item) }}" class="stub">
+                    <div class="stub__media">
+                        @if ($item->image && file_exists(public_path('images/tickets/' . $item->image)))
+                            <img src="{{ asset('images/tickets/' . $item->image) }}" alt="{{ $item->name }}" style="object-position: {{ $item->image_position ?? '50% 50%' }};">
+                        @endif
+                        @if ($item->hasDiscount())
+                            <span class="stub__sticker">Hemat {{ $item->discount_percentage }}%</span>
+                        @endif
                     </div>
-                </div>
+                    <div class="stub__body">
+                        <div>
+                            <span class="stub__kind stub__kind--umum">Tiket umum</span>
+                            <h3 class="stub__name">{{ $item->name }}</h3>
+                            <p class="mt-2 line-clamp-2 text-sm leading-6 text-[#2C4A31]">{{ $item->description }}</p>
+                        </div>
+                        <div class="flex items-end justify-between gap-3">
+                            <div>
+                                @if ($item->hasDiscount())
+                                    <span class="block text-xs text-[#5F8F5A] line-through">Rp {{ number_format($item->original_price, 0, ',', '.') }}</span>
+                                @endif
+                                <span class="stub__price">Rp {{ number_format($item->price, 0, ',', '.') }}</span>
+                                <span class="text-xs font-semibold text-[#5F8F5A]">/ orang</span>
+                            </div>
+                            <span class="stub__go">Pilih tiket</span>
+                        </div>
+                    </div>
+                </a>
+            @empty
+                <p class="rounded-2xl bg-white/15 p-8 text-center font-semibold xl:col-span-2">Belum ada tiket umum yang dijual.</p>
+            @endforelse
+
+            @foreach ($featuredPackages as $pkg)
+                <a href="{{ route('school-packages.show', $pkg) }}" class="stub">
+                    <div class="stub__media">
+                        @if ($pkg->image && file_exists(public_path('images/packages/' . $pkg->image)))
+                            <img src="{{ asset('images/packages/' . $pkg->image) }}" alt="{{ $pkg->name }}" style="object-position: {{ $pkg->image_position ?? '50% 50%' }};">
+                        @endif
+                        @if ($pkg->hasDiscount())
+                            <span class="stub__sticker">Hemat {{ $pkg->discount_percentage }}%</span>
+                        @endif
+                    </div>
+                    <div class="stub__body">
+                        <div>
+                            <span class="stub__kind stub__kind--sekolah">Paket sekolah</span>
+                            <h3 class="stub__name">{{ $pkg->name }}</h3>
+                            <p class="mt-2 text-sm leading-6 text-[#2C4A31]">Minimal {{ $pkg->minimum_participants }} peserta</p>
+                        </div>
+                        <div class="flex items-end justify-between gap-3">
+                            <div>
+                                @if ($pkg->hasDiscount())
+                                    <span class="block text-xs text-[#5F8F5A] line-through">Rp {{ number_format($pkg->original_price_per_person, 0, ',', '.') }}</span>
+                                @endif
+                                <span class="stub__price">Rp {{ number_format($pkg->price_per_person, 0, ',', '.') }}</span>
+                                <span class="text-xs font-semibold text-[#5F8F5A]">/ siswa</span>
+                            </div>
+                            <span class="stub__go">Lihat paket</span>
+                        </div>
+                    </div>
+                </a>
+            @endforeach
+        </div>
+    </div>
+</section>
+
+{{-- FASILITAS + CARA PESAN --}}
+<section class="py-20">
+    <div class="park-shell">
+        <h2 class="park-section-title max-w-2xl text-4xl sm:text-5xl">Wahana dan fasilitas di The Nice Park</h2>
+
+        <div class="mt-12 grid grid-cols-1 items-start gap-10 lg:grid-cols-[1.45fr_1fr]">
+            @php
+                $slides = ($facilitySlides ?? collect())->filter(function ($s) {
+                    return $s->image && file_exists(public_path('images/facilities/' . $s->image));
+                })->values();
+            @endphp
+
+            <div id="facility-slider" class="relative aspect-[4/3] w-full overflow-hidden rounded-[28px] border-[3px] border-white bg-[#17331F] shadow-[0_8px_0_rgba(46,125,50,.2)] sm:aspect-[16/10]">
+                @forelse ($slides as $idx => $slide)
+                    <div class="facility-slide absolute inset-0 {{ $idx === 0 ? 'is-active' : '' }}">
+                        <img src="{{ asset('images/facilities/' . $slide->image) }}" alt="{{ $slide->title }}" class="h-full w-full object-cover">
+                        <div class="absolute bottom-4 left-4 right-4 max-w-sm rounded-2xl bg-white p-4 shadow-lg sm:bottom-5 sm:left-5">
+                            <h3 class="font-serif text-xl font-extrabold leading-tight text-[#17331F]">{{ $slide->title }}</h3>
+                            @if ($slide->caption)
+                                <p class="mt-1 line-clamp-2 text-sm leading-6 text-[#2C4A31]">{{ $slide->caption }}</p>
+                            @endif
+                        </div>
+                    </div>
+                @empty
+                    <img src="{{ asset('images/the-nice-park-hero.png') }}" alt="Fasilitas The Nice Park Rumpin" class="h-full w-full object-cover">
+                    <div class="absolute bottom-4 left-4 right-4 max-w-sm rounded-2xl bg-white p-4 shadow-lg">
+                        <h3 class="font-serif text-xl font-extrabold text-[#17331F]">Seluncuran pelangi</h3>
+                        <p class="mt-1 text-sm leading-6 text-[#2C4A31]">Lereng rumput berwarna yang menjadi ikon The Nice Park.</p>
+                    </div>
+                @endforelse
+
+                @if ($slides->count() > 1)
+                    <div class="absolute right-4 top-4 z-20 flex gap-2">
+                        <button type="button" id="facility-prev" class="facility-btn" aria-label="Fasilitas sebelumnya">&larr;</button>
+                        <button type="button" id="facility-next" class="facility-btn" aria-label="Fasilitas berikutnya">&rarr;</button>
+                    </div>
+                    <div class="absolute bottom-6 right-5 z-20 hidden items-center gap-2 sm:flex">
+                        @foreach ($slides as $idx => $slide)
+                            <button type="button" class="facility-dot {{ $idx === 0 ? 'is-active' : '' }}" data-target="{{ $idx }}" aria-label="Slide {{ $idx + 1 }}"></button>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+
+            <div>
+                <h3 class="font-serif text-3xl font-extrabold text-[#17331F]">Cara pesan</h3>
+                <ol class="trail mt-6">
+                    <li>
+                        <span class="trail__dot bg-[#FFC72C]">1</span>
+                        <div>
+                            <p class="font-serif text-xl font-bold text-[#17331F]">Pilih tiket dan tanggal</p>
+                            <p class="mt-1 text-sm leading-6 text-[#2C4A31]">Tentukan jenis tiket, jumlah orang, dan tanggal kunjungan.</p>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="trail__dot bg-[#2E7D32] !text-white">2</span>
+                        <div>
+                            <p class="font-serif text-xl font-bold text-[#17331F]">Bayar Secara Online</p>
+                            <p class="mt-1 text-sm leading-6 text-[#2C4A31]">Pilih metode pembayaran yang paling mudah untuk Anda.</p>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="trail__dot bg-[#8FD3F4]">3</span>
+                        <div>
+                            <p class="font-serif text-xl font-bold text-[#17331F]">Tunjukkan kode QR</p>
+                            <p class="mt-1 text-sm leading-6 text-[#2C4A31]">E-ticket terbit setelah pembayaran terverifikasi. Cukup tunjukkan di pintu masuk.</p>
+                        </div>
+                    </li>
+                </ol>
             </div>
         </div>
     </div>
 </section>
 
-{{-- Sekilas Keunggulan --}}
-<section class="py-16 bg-white border-b border-stone-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center max-w-2xl mx-auto mb-12">
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-stone-900">
-                Mengapa Memilih The Nice Park Rumpin?
-            </h2>
-            <p class="text-sm text-stone-600 mt-2">
-                Sistem ticketing resmi yang mempermudah kunjungan perorangan maupun rombongan sekolah.
-            </p>
+{{-- AJAKAN --}}
+<section class="bg-[#FFC72C] py-16">
+    <div class="park-shell flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
+        <div class="max-w-xl">
+            <h2 class="font-serif text-4xl font-extrabold leading-[1.05] text-[#17331F]">Bawa rombongan sekolah? Ajukan paketnya.</h2>
+            <p class="mt-3 text-base leading-7 text-[#3A3000]">Harga per siswa lebih hemat untuk kunjungan berkelompok, dengan minimal peserta tertentu.</p>
         </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div class="p-6 rounded-2xl bg-stone-50 border border-stone-200/80">
-                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg mb-4">
-                    1
-                </div>
-                <h3 class="font-bold text-base text-stone-900 mb-2">Pemesanan Tiket Mandiri</h3>
-                <p class="text-sm text-stone-600 leading-relaxed">
-                    Pilih tanggal kedatangan, tentukan jumlah tiket, dan hitung total tagihan otomatis di server dengan akurat.
-                </p>
-            </div>
-
-            <div class="p-6 rounded-2xl bg-stone-50 border border-stone-200/80">
-                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg mb-4">
-                    2
-                </div>
-                <h3 class="font-bold text-base text-stone-900 mb-2">Verifikasi Paket Sekolah</h3>
-                <p class="text-sm text-stone-600 leading-relaxed">
-                    Pengajuan paket kunjungan sekolah ditinjau terlebih dahulu oleh admin demi kenyamanan jadwal sebelum pembayaran dilakukan.
-                </p>
-            </div>
-
-            <div class="p-6 rounded-2xl bg-stone-50 border border-stone-200/80">
-                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg mb-4">
-                    3
-                </div>
-                <h3 class="font-bold text-base text-stone-900 mb-2">E-Ticket Digital Resmi</h3>
-                <p class="text-sm text-stone-600 leading-relaxed">
-                    Setelah pembayaran terverifikasi aman lewat Midtrans, e-ticket ber-barcode langsung diterbitkan dan siap dicetak.
-                </p>
-            </div>
+        <div class="flex flex-col gap-4 sm:flex-row">
+            <a href="{{ route('school-packages.index') }}" class="park-button park-button-dark">Ajukan paket sekolah</a>
+            <a href="{{ route('tickets.index') }}" class="park-button park-button-light">Beli tiket biasa</a>
         </div>
     </div>
 </section>
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const parallaxLayers = document.querySelectorAll('[data-parallax-speed]');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (parallaxLayers.length && !reduceMotion) {
+        let parallaxFrame = null;
+
+        function updateParallax() {
+            const scrollY = window.scrollY;
+
+            parallaxLayers.forEach((layer) => {
+                const speed = Number(layer.dataset.parallaxSpeed);
+                layer.style.transform = `translate3d(0, ${-scrollY * speed}px, 0)`;
+            });
+
+            parallaxFrame = null;
+        }
+
+        function requestParallaxUpdate() {
+            if (parallaxFrame === null) {
+                parallaxFrame = window.requestAnimationFrame(updateParallax);
+            }
+        }
+
+        parallaxLayers.forEach((layer) => {
+            layer.style.willChange = 'transform';
+        });
+        window.addEventListener('scroll', requestParallaxUpdate, { passive: true });
+        updateParallax();
+    }
+
+    const slider = document.getElementById('facility-slider');
+    if (!slider) return;
+    const slides = slider.querySelectorAll('.facility-slide');
+    const dots = slider.querySelectorAll('.facility-dot');
+    if (slides.length <= 1) return;
+
+    let current = 0, timer = null;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function show(i) {
+        current = (i + slides.length) % slides.length;
+        slides.forEach((el, n) => el.classList.toggle('is-active', n === current));
+        dots.forEach((d, n) => d.classList.toggle('is-active', n === current));
+    }
+    function start() { stop(); if (!reduce) timer = setInterval(() => show(current + 1), 4500); }
+    function stop() { clearInterval(timer); }
+
+    document.getElementById('facility-prev')?.addEventListener('click', () => { show(current - 1); start(); });
+    document.getElementById('facility-next')?.addEventListener('click', () => { show(current + 1); start(); });
+    dots.forEach(d => d.addEventListener('click', () => { show(parseInt(d.dataset.target, 10) || 0); start(); }));
+    slider.addEventListener('mouseenter', stop);
+    slider.addEventListener('mouseleave', start);
+    start();
+});
+</script>
+@endpush
 @endsection

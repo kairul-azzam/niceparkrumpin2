@@ -19,6 +19,8 @@ class AdminSchoolApplicationController extends Controller
     public function index(Request $request): View
     {
         $status = $request->query('status');
+        $search = trim((string) $request->query('search', ''));
+        $perPage = $this->resolvePerPage($request, 10);
 
         // Eager loading user, schoolPackage, dan payment untuk mencegah masalah N+1 Query
         $applicationsQuery = SchoolApplication::with(['user', 'schoolPackage', 'payment'])
@@ -28,9 +30,23 @@ class AdminSchoolApplicationController extends Controller
             $applicationsQuery->where('status', $status);
         }
 
-        $applications = $applicationsQuery->paginate(10)->withQueryString();
+        if ($search !== '') {
+            $applicationsQuery->where(function ($q) use ($search) {
+                $q->where('school_name', 'like', "%{$search}%")
+                  ->orWhere('responsible_person', 'like', "%{$search}%")
+                  ->orWhereHas('user', function ($uq) use ($search) {
+                      $uq->where('name', 'like', "%{$search}%")
+                         ->orWhere('email', 'like', "%{$search}%");
+                  })
+                  ->orWhereHas('schoolPackage', function ($pq) use ($search) {
+                      $pq->where('name', 'like', "%{$search}%");
+                  });
+            });
+        }
 
-        return view('admin.school-applications.index', compact('applications', 'status'));
+        $applications = $applicationsQuery->paginate($perPage)->withQueryString();
+
+        return view('admin.school-applications.index', compact('applications', 'status', 'search', 'perPage'));
     }
 
     /**

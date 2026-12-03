@@ -5,39 +5,37 @@
 @section('content')
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
     {{-- Breadcrumb --}}
-    <nav class="flex items-center gap-2 text-xs text-stone-500 mb-2">
-        <a href="{{ route('home') }}" class="hover:text-emerald-700">Beranda</a>
+    <nav class="flex items-center gap-2 text-xs text-[#6B7F67] mb-2">
+        <a href="{{ route('home') }}" class="hover:text-[#1E3A2E] transition">Beranda</a>
         <span>/</span>
-        <a href="{{ route('customer.school-applications.index') }}" class="hover:text-emerald-700">Pengajuan Saya</a>
+        <a href="{{ route('customer.school-applications.index') }}" class="hover:text-[#1E3A2E] transition">Pengajuan Saya</a>
         <span>/</span>
-        <span class="text-stone-900 font-semibold">#SCH-{{ str_pad($schoolApplication->id, 5, '0', STR_PAD_LEFT) }}</span>
+        <span class="text-[#0F1F17] font-semibold">#SCH-{{ str_pad($schoolApplication->id, 5, '0', STR_PAD_LEFT) }}</span>
     </nav>
 
     {{-- Banner Berhasil Jika Sudah Paid --}}
     @if ($schoolApplication->status === 'paid')
-        <div class="mb-6 p-5 bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+        <div class="mb-6 p-5 bg-[#C7CBB8]/35 border border-[#6B7F67]/45 rounded-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex items-center gap-3.5">
-                <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-lg font-bold shrink-0 shadow-xs">
+                <div class="w-10 h-10 rounded-full bg-[#1E3A2E] text-[#C7CBB8] flex items-center justify-center text-base font-bold shrink-0">
                     ✓
                 </div>
                 <div>
-                    <h3 class="font-black text-sm text-emerald-950">Pembayaran Rombongan Berhasil Terverifikasi!</h3>
-                    <p class="text-xs text-emerald-800 mt-0.5">
+                    <h3 class="font-bold text-sm text-[#0F1F17]">Pembayaran Rombongan Berhasil Terverifikasi</h3>
+                    <p class="text-xs text-[#3D4337] mt-0.5">
                         Transaksi telah dikonfirmasi oleh sistem. E-Ticket rombongan sekolah Anda telah terbit dan siap digunakan.
                     </p>
                 </div>
             </div>
             @if ($schoolApplication->eTicket)
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 shrink-0">
                     <a href="{{ route('customer.e-tickets.show', $schoolApplication->eTicket) }}"
-                       class="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-xs transition inline-flex items-center gap-1.5">
-                        <span>🎫</span>
+                       class="px-4 py-2.5 rounded-full text-xs font-bold text-[#FAFAF6] bg-[#1E3A2E] hover:bg-[#3E5A3F] transition inline-flex items-center gap-1.5">
                         <span>Lihat E-Ticket</span>
                     </a>
                     <a href="{{ route('customer.e-tickets.print', $schoolApplication->eTicket) }}"
                        target="_blank"
-                       class="px-3.5 py-2.5 rounded-xl text-xs font-bold text-stone-700 bg-white hover:bg-stone-100 border border-stone-200 shadow-2xs transition inline-flex items-center gap-1.5">
-                        <span>🖨️</span>
+                       class="px-4 py-2.5 rounded-full text-xs font-bold text-[#0F1F17] bg-[#FAFAF6] hover:bg-[#F3F4EE] border border-[#C7CBB8] transition inline-flex items-center gap-1.5">
                         <span>Cetak PDF</span>
                     </a>
                 </div>
@@ -46,17 +44,17 @@
     @endif
 
     {{-- Kartu Status Pengajuan --}}
-    <div class="bg-white rounded-3xl border border-stone-200/90 shadow-sm overflow-hidden space-y-6">
+    <div class="park-card overflow-hidden space-y-6">
         {{-- Header Status --}}
-        <div class="p-6 sm:p-8 bg-stone-900 text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="p-6 sm:p-8 bg-[#0F1F17] text-[#FAFAF6] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-                <span class="text-xs uppercase tracking-wider text-teal-400 font-bold block mb-1">
+                <span class="text-xs uppercase tracking-wider text-[#C7CBB8] font-bold block mb-1">
                     Pengajuan Kunjungan Sekolah
                 </span>
-                <h1 class="text-2xl font-black tracking-tight text-white">
+                <h1 class="font-serif text-2xl font-semibold tracking-tight text-[#FAFAF6]">
                     #SCH-{{ str_pad($schoolApplication->id, 5, '0', STR_PAD_LEFT) }}
                 </h1>
-                <p class="text-xs text-stone-400 mt-1">
+                <p class="text-xs text-[#C7CBB8]/75 mt-1">
                     Diajukan pada: {{ $schoolApplication->created_at->translatedFormat('d F Y, H:i') }} WIB
                 </p>
             </div>
@@ -64,22 +62,22 @@
             {{-- Badge Status Utama --}}
             <div>
                 @if ($schoolApplication->status === 'pending')
-                    <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold bg-[#1E3A2E] text-[#C7CBB8] border border-[#6B7F67]/40">
+                        <span class="w-2 h-2 rounded-full bg-[#C7CBB8] animate-pulse"></span>
                         Menunggu Persetujuan Admin
                     </span>
                 @elseif ($schoolApplication->status === 'approved')
-                    <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                    <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-[#3E5A3F] text-[#FAFAF6]">
                         <span>✓</span>
                         Disetujui (Siap Dibayar)
                     </span>
                 @elseif ($schoolApplication->status === 'rejected')
-                    <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                    <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">
                         <span>✕</span>
                         Pengajuan Ditolak
                     </span>
                 @elseif ($schoolApplication->status === 'paid')
-                    <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-teal-500/20 text-teal-300 border border-teal-500/40">
+                    <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-[#3E5A3F] text-[#FAFAF6]">
                         <span>✓</span>
                         Lunas (Paid)
                     </span>
@@ -90,26 +88,19 @@
         {{-- Banner Pesan Status --}}
         <div class="px-6 sm:px-8">
             @if ($schoolApplication->status === 'pending')
-                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-3">
-                    <span class="text-lg">⏳</span>
-                    <div>
-                        <strong class="font-bold">Pengajuan Sedang Ditinjau Admin:</strong><br>
-                        Pengelola taman sedang memeriksa kesiapan kuota dan fasilitas pada tanggal kunjungan yang diminta. Pembayaran baru dapat dilakukan setelah admin menyetujui pengajuan ini.
-                    </div>
+                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed">
+                    <strong class="font-bold">Pengajuan Sedang Ditinjau Admin:</strong><br>
+                    Pengelola taman sedang memeriksa kesiapan kuota dan fasilitas pada tanggal kunjungan yang diminta. Pembayaran baru dapat dilakukan setelah admin menyetujui pengajuan ini.
                 </div>
             @elseif ($schoolApplication->status === 'approved')
-                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-xs flex items-start gap-3">
-                    <span class="text-lg">🎉</span>
-                    <div>
-                        <strong class="font-bold">Pengajuan Anda Telah Disetujui!</strong><br>
-                        Administrator telah menyetujui jadwal kunjungan sekolah Anda. Silakan lanjutkan ke pembayaran tagihan agar e-ticket resmi diterbitkan.
-                    </div>
+                <div class="p-4 rounded-2xl bg-[#C7CBB8]/35 border border-[#6B7F67]/45 text-[#0F1F17] text-xs leading-relaxed">
+                    <strong class="font-bold">Pengajuan Anda Telah Disetujui</strong><br>
+                    Administrator telah menyetujui jadwal kunjungan sekolah Anda. Silakan lanjutkan ke pembayaran tagihan agar e-ticket resmi diterbitkan.
                 </div>
             @elseif ($schoolApplication->status === 'rejected')
                 <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-950 text-xs space-y-2">
-                    <div class="flex items-center gap-2 font-bold text-rose-900">
-                        <span>⚠️</span>
-                        <span>Pengajuan Ditolak oleh Administrator</span>
+                    <div class="font-bold text-rose-900">
+                        Pengajuan Ditolak oleh Administrator
                     </div>
                     <div class="p-3 bg-white/80 rounded-xl border border-rose-200 text-xs leading-relaxed text-rose-900">
                         <span class="font-semibold block mb-0.5 text-rose-950">Alasan Penolakan:</span>
@@ -120,73 +111,70 @@
                     </p>
                 </div>
             @elseif ($schoolApplication->status === 'paid')
-                <div class="p-4 rounded-2xl bg-teal-50 border border-teal-200 text-teal-950 text-xs flex items-start gap-3">
-                    <span class="text-lg">✅</span>
-                    <div>
-                        <strong class="font-bold">Pembayaran Telah Diverifikasi!</strong><br>
-                        Tagihan paket kunjungan sekolah telah lunas dan e-ticket resmi rombongan Anda sudah aktif.
-                    </div>
+                <div class="p-4 rounded-2xl bg-[#C7CBB8]/35 border border-[#6B7F67]/45 text-[#0F1F17] text-xs leading-relaxed">
+                    <strong class="font-bold">Pembayaran Telah Diverifikasi</strong><br>
+                    Tagihan paket kunjungan sekolah telah lunas dan e-ticket resmi rombongan Anda sudah aktif.
                 </div>
             @endif
         </div>
 
         {{-- Data Rombongan Sekolah & Jadwal --}}
         <div class="px-6 sm:px-8 grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm">
-            <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-3">
-                <span class="text-[11px] font-bold text-stone-400 uppercase tracking-wider block">Data Sekolah Pemohon</span>
+            <div class="p-5 rounded-2xl bg-[#F3F4EE] border border-[#C7CBB8] space-y-3">
+                <span class="text-[11px] font-bold text-[#6B7F67] uppercase tracking-wider block">Data Sekolah Pemohon</span>
                 <div>
-                    <div class="text-xs text-stone-500">Nama Sekolah:</div>
-                    <div class="font-extrabold text-stone-900 text-base">{{ $schoolApplication->school_name }}</div>
+                    <div class="text-xs text-[#6B7F67]">Nama Sekolah:</div>
+                    <div class="font-bold text-[#0F1F17] text-base">{{ $schoolApplication->school_name }}</div>
                 </div>
                 <div>
-                    <div class="text-xs text-stone-500">Guru / Penanggung Jawab:</div>
-                    <div class="font-semibold text-stone-800">{{ $schoolApplication->responsible_person }}</div>
+                    <div class="text-xs text-[#6B7F67]">Guru / Penanggung Jawab:</div>
+                    <div class="font-semibold text-[#3D4337]">{{ $schoolApplication->responsible_person }}</div>
                 </div>
                 <div>
-                    <div class="text-xs text-stone-500">Akun Pemohon:</div>
-                    <div class="text-xs text-stone-700">{{ $schoolApplication->user->name }} ({{ $schoolApplication->user->email }})</div>
+                    <div class="text-xs text-[#6B7F67]">Akun Pemohon:</div>
+                    <div class="text-xs text-[#3D4337]">{{ $schoolApplication->user->name }} ({{ $schoolApplication->user->email }})</div>
                 </div>
             </div>
 
-            <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-3">
-                <span class="text-[11px] font-bold text-stone-400 uppercase tracking-wider block">Rencana Kunjungan</span>
+            <div class="p-5 rounded-2xl bg-[#F3F4EE] border border-[#C7CBB8] space-y-3">
+                <span class="text-[11px] font-bold text-[#6B7F67] uppercase tracking-wider block">Rencana Kunjungan</span>
                 <div>
-                    <div class="text-xs text-stone-500">Jadwal Tanggal:</div>
-                    <div class="font-extrabold text-emerald-800 text-base">
-                        📅 {{ \Carbon\Carbon::parse($schoolApplication->visit_date)->translatedFormat('l, d F Y') }}
+                    <div class="text-xs text-[#6B7F67]">Jadwal Tanggal:</div>
+                    <div class="font-extrabold text-[#1E3A2E] text-base">
+                        {{ \Carbon\Carbon::parse($schoolApplication->visit_date)->translatedFormat('l, d F Y') }}
                     </div>
                 </div>
                 <div>
-                    <div class="text-xs text-stone-500">Paket yang Dipilih:</div>
-                    <div class="font-semibold text-stone-900">{{ $schoolApplication->schoolPackage->name }}</div>
+                    <div class="text-xs text-[#6B7F67]">Paket yang Dipilih:</div>
+                    <div class="font-semibold text-[#0F1F17]">{{ $schoolApplication->schoolPackage->name }}</div>
                 </div>
                 <div>
-                    <div class="text-xs text-stone-500">Jumlah Siswa / Peserta:</div>
-                    <div class="font-bold text-stone-900">{{ number_format($schoolApplication->participant_count) }} orang peserta</div>
+                    <div class="text-xs text-[#6B7F67]">Jumlah Siswa / Peserta:</div>
+                    <div class="font-bold text-[#0F1F17]">{{ number_format($schoolApplication->participant_count) }} orang peserta</div>
                 </div>
             </div>
         </div>
 
         {{-- Rincian Perhitungan Biaya --}}
         <div class="px-6 sm:px-8">
-            <div class="p-5 rounded-2xl border border-stone-200 bg-white space-y-3">
-                <span class="text-xs font-bold text-stone-400 uppercase tracking-wider block">Rincian Perhitungan Tagihan</span>
+            <div class="p-5 rounded-2xl border border-[#C7CBB8] bg-[#FAFAF6] space-y-3">
+                <span class="text-xs font-bold text-[#6B7F67] uppercase tracking-wider block">Rincian Perhitungan Tagihan</span>
 
                 <div class="flex items-center justify-between text-xs sm:text-sm">
-                    <span class="text-stone-600">Tarif per Peserta:</span>
-                    <span class="font-semibold text-stone-800">
+                    <span class="text-[#3D4337]">Tarif per Peserta:</span>
+                    <span class="font-semibold text-[#0F1F17]">
                         Rp {{ number_format($schoolApplication->schoolPackage->price_per_person, 0, ',', '.') }} /siswa
                     </span>
                 </div>
 
                 <div class="flex items-center justify-between text-xs sm:text-sm">
-                    <span class="text-stone-600">Total Peserta:</span>
-                    <span class="font-semibold text-stone-800">{{ $schoolApplication->participant_count }} orang</span>
+                    <span class="text-[#3D4337]">Total Peserta:</span>
+                    <span class="font-semibold text-[#0F1F17]">{{ $schoolApplication->participant_count }} orang</span>
                 </div>
 
-                <div class="pt-3 border-t border-stone-100 flex items-center justify-between">
-                    <span class="text-xs font-bold text-stone-900 uppercase">Total Tagihan (Server Calculated):</span>
-                    <span class="text-xl font-black text-emerald-700">
+                <div class="pt-3 border-t border-[#C7CBB8]/60 flex items-center justify-between">
+                    <span class="text-xs font-bold text-[#0F1F17] uppercase">Total Tagihan (Server Calculated):</span>
+                    <span class="text-xl font-extrabold text-[#1E3A2E]">
                         Rp {{ number_format($schoolApplication->payment->amount ?? $schoolApplication->calculateTotal(), 0, ',', '.') }}
                     </span>
                 </div>
@@ -194,8 +182,8 @@
         </div>
 
         {{-- Aksi Pembayaran --}}
-        <div class="p-6 sm:p-8 bg-stone-50 border-t border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <a href="{{ route('customer.school-applications.index') }}" class="text-xs font-semibold text-stone-600 hover:text-stone-900">
+        <div class="p-6 sm:p-8 bg-[#F3F4EE] border-t border-[#C7CBB8] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <a href="{{ route('customer.school-applications.index') }}" class="text-xs font-semibold text-[#3D4337] hover:text-[#0F1F17]">
                 &larr; Kembali ke Daftar Pengajuan
             </a>
 
@@ -205,29 +193,25 @@
                         @if ($schoolApplication->payment && $schoolApplication->payment->transaction_id)
                             <button type="button"
                                     id="btn-sync-school-status"
-                                    class="inline-flex items-center gap-2 px-4 py-3 rounded-xl font-bold text-stone-700 bg-white hover:bg-stone-100 border border-stone-200 shadow-2xs transition text-sm">
-                                <span>🔄</span>
+                                    class="inline-flex items-center gap-2 px-4 py-3 rounded-full font-bold text-[#0F1F17] bg-[#FAFAF6] hover:bg-[#C7CBB8]/35 border border-[#C7CBB8] transition text-sm cursor-pointer">
                                 <span>Cek Status Pembayaran</span>
                             </button>
                         @endif
 
-                        {{-- Tombol Bayar (Hanya aktif jika status approved) --}}
                         <button type="button"
                                 id="btn-pay-school"
-                                class="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 shadow-md shadow-emerald-200 transition text-sm">
-                            <span>💳</span>
+                                class="inline-flex items-center gap-2 px-6 py-3 rounded-full font-bold text-[#FAFAF6] bg-[#1E3A2E] hover:bg-[#3E5A3F] transition text-sm cursor-pointer">
                             <span>Bayar Sekarang (Rp {{ number_format($schoolApplication->payment->amount ?? $schoolApplication->calculateTotal(), 0, ',', '.') }})</span>
                         </button>
                     </div>
                 @elseif ($schoolApplication->status === 'paid' && $schoolApplication->eTicket)
                     <a href="{{ route('customer.e-tickets.show', $schoolApplication->eTicket) }}"
-                       class="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-200 transition text-sm">
-                        <span>🎫</span>
+                       class="inline-flex items-center gap-2 px-6 py-3 rounded-full font-bold text-[#FAFAF6] bg-[#1E3A2E] hover:bg-[#3E5A3F] transition text-sm">
                         <span>Buka E-Ticket Rombongan</span>
                     </a>
                 @elseif ($schoolApplication->status === 'pending')
-                    <span class="text-xs text-amber-700 font-semibold bg-amber-50 px-3.5 py-2 rounded-xl border border-amber-200 inline-block">
-                        🔒 Pembayaran ditutup hingga pengajuan disetujui admin
+                    <span class="text-xs text-amber-800 font-semibold bg-amber-50 px-4 py-2 rounded-full border border-amber-200 inline-block">
+                        Pembayaran ditutup hingga pengajuan disetujui admin
                     </span>
                 @endif
             </div>
@@ -246,7 +230,7 @@
         btnPay.addEventListener('click', async function () {
             btnPay.disabled = true;
             const originalText = btnPay.innerHTML;
-            btnPay.innerHTML = '<span>⏳</span><span>Menghubungi Midtrans...</span>';
+            btnPay.innerHTML = '<span>Menghubungi Midtrans...</span>';
 
             try {
                 const response = await fetch("{{ route('customer.school-applications.snap-token', $schoolApplication) }}", {
@@ -266,7 +250,7 @@
 
                 window.snap.pay(data.snap_token, {
                     onSuccess: async function (result) {
-                        btnPay.innerHTML = '<span>⏳</span><span>Memverifikasi status ke server...</span>';
+                        btnPay.innerHTML = '<span>Memverifikasi status ke server...</span>';
                         try {
                             await fetch("{{ route('customer.school-applications.sync-payment', $schoolApplication) }}", {
                                 method: 'POST',
@@ -283,7 +267,7 @@
                         window.location.reload();
                     },
                     onPending: async function (result) {
-                        btnPay.innerHTML = '<span>⏳</span><span>Menyinkronkan status...</span>';
+                        btnPay.innerHTML = '<span>Menyinkronkan status...</span>';
                         try {
                             await fetch("{{ route('customer.school-applications.sync-payment', $schoolApplication) }}", {
                                 method: 'POST',
@@ -316,13 +300,12 @@
             }
         });
 
-        // Handler untuk tombol cek status manual pengajuan sekolah
         const btnSyncSchool = document.getElementById('btn-sync-school-status');
         if (btnSyncSchool) {
             btnSyncSchool.addEventListener('click', async function () {
                 btnSyncSchool.disabled = true;
                 const orig = btnSyncSchool.innerHTML;
-                btnSyncSchool.innerHTML = '<span>⏳</span><span>Memeriksa ke Midtrans...</span>';
+                btnSyncSchool.innerHTML = '<span>Memeriksa ke Midtrans...</span>';
 
                 try {
                     const res = await fetch("{{ route('customer.school-applications.sync-payment', $schoolApplication) }}", {

@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\AdminETicketController;
 use App\Http\Controllers\Admin\AdminOrderController;
 use App\Http\Controllers\Admin\AdminPaymentController;
 use App\Http\Controllers\Admin\AdminSchoolApplicationController;
+use App\Http\Controllers\Admin\FacilitySlideController;
 use App\Http\Controllers\Admin\SchoolPackageController;
 use App\Http\Controllers\Admin\TicketController;
 use App\Http\Controllers\Auth\LoginController;
@@ -29,8 +30,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     $featuredTickets = \App\Models\Ticket::where('stock', '>', 0)->latest()->limit(2)->get();
     $featuredPackages = \App\Models\SchoolPackage::latest()->limit(2)->get();
+    $facilitySlides = \App\Models\FacilitySlide::active()->get();
 
-    return view('welcome', compact('featuredTickets', 'featuredPackages'));
+    return view('welcome', compact('featuredTickets', 'featuredPackages', 'facilitySlides'));
 })->name('home');
 
 // Katalog & Detail Tiket Umum (Publik)
@@ -103,6 +105,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // 3. Kelola Paket Sekolah (CRUD)
     Route::resource('school-packages', SchoolPackageController::class)->except(['show']);
 
+    // 3b. Kelola Slide Fasilitas Beranda (CRUD)
+    Route::resource('facility-slides', FacilitySlideController::class)->except(['show']);
+
     // 4. Pengajuan Sekolah (Review, Approve, Reject)
     Route::get('/school-applications', [AdminSchoolApplicationController::class, 'index'])->name('school-applications.index');
     Route::get('/school-applications/{schoolApplication}', [AdminSchoolApplicationController::class, 'show'])->name('school-applications.show');
@@ -116,7 +121,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // 6. Data Pembayaran
     Route::get('/payments', [AdminPaymentController::class, 'index'])->name('payments.index');
 
-    // 7. Data E-Ticket Terbit & Check-in Validasi
+    // 7. Data E-Ticket Terbit & Check-in Validasi / Scan QR
     Route::get('/e-tickets', [AdminETicketController::class, 'index'])->name('e-tickets.index');
+    Route::get('/e-tickets/scan', [AdminETicketController::class, 'scan'])->name('e-tickets.scan');
+    Route::post('/e-tickets/scan/lookup', [AdminETicketController::class, 'lookup'])->name('e-tickets.scan.lookup');
+    Route::post('/e-tickets/scan/checkin', [AdminETicketController::class, 'checkin'])->name('e-tickets.scan.checkin');
     Route::patch('/e-tickets/{eTicket}/status', [AdminETicketController::class, 'updateStatus'])->name('e-tickets.update-status');
 });

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\TicketRequest;
 use App\Models\Ticket;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\View\View;
 
@@ -14,12 +15,23 @@ class TicketController extends Controller
     /**
      * Menampilkan daftar semua tiket umum.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        // Eager load / withCount orderDetails untuk efisiensi query dan informasi pesanan
-        $tickets = Ticket::withCount('orderDetails')->latest()->paginate(10);
+        $search = trim((string) $request->query('search', ''));
+        $perPage = $this->resolvePerPage($request, 10);
 
-        return view('admin.tickets.index', compact('tickets'));
+        $tickets = Ticket::withCount('orderDetails')
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                      ->orWhere('description', 'like', "%{$search}%");
+                });
+            })
+            ->latest()
+            ->paginate($perPage)
+            ->withQueryString();
+
+        return view('admin.tickets.index', compact('tickets', 'search', 'perPage'));
     }
 
     /**

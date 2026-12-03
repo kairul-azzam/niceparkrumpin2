@@ -1,45 +1,121 @@
-{{-- Komponen Flash Messages untuk menampilkan notifikasi sukses, error, atau info --}}
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
-    @if (session('success'))
-        <div class="mb-4 flex items-center p-4 text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl shadow-xs" role="alert">
-            <svg class="shrink-0 w-5 h-5 mr-3 text-emerald-600" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-            </svg>
-            <span class="text-sm font-medium">{{ session('success') }}</span>
-        </div>
-    @endif
-
-    @if (session('error'))
-        <div class="mb-4 flex items-center p-4 text-rose-800 bg-rose-50 border border-rose-200 rounded-xl shadow-xs" role="alert">
-            <svg class="shrink-0 w-5 h-5 mr-3 text-rose-600" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
-            </svg>
-            <span class="text-sm font-medium">{{ session('error') }}</span>
-        </div>
-    @endif
-
-    @if (session('info'))
-        <div class="mb-4 flex items-center p-4 text-sky-800 bg-sky-50 border border-sky-200 rounded-xl shadow-xs" role="alert">
-            <svg class="shrink-0 w-5 h-5 mr-3 text-sky-600" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
-            </svg>
-            <span class="text-sm font-medium">{{ session('info') }}</span>
-        </div>
-    @endif
-
-    @if ($errors->any())
-        <div class="mb-4 p-4 text-rose-800 bg-rose-50 border border-rose-200 rounded-xl shadow-xs" role="alert">
-            <div class="flex items-center mb-2">
-                <svg class="shrink-0 w-5 h-5 mr-2 text-rose-600" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
-                </svg>
-                <span class="font-semibold text-sm">Terjadi beberapa kesalahan:</span>
+@if (session('success') || session('error') || session('info'))
+    <div class="pointer-events-none fixed right-4 top-24 z-[60] flex w-[calc(100%-2rem)] max-w-md flex-col gap-3 sm:right-6" style="position: fixed; top: 6rem; right: 1rem; z-index: 60; width: min(28rem, calc(100vw - 2rem)); pointer-events: none;">
+        @if (session('success'))
+            <div data-dismissible-toast class="flash-toast flash-toast--success pointer-events-auto flex touch-pan-y select-none items-start gap-3 rounded-2xl border border-[#9DBF8E] bg-[#E4F3D8]/95 p-4 text-[#17331F] shadow-xl backdrop-blur transition-all duration-200 ease-out" style="pointer-events: auto;" role="status" aria-live="polite">
+                <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#2E7D32]" aria-hidden="true"></span>
+                <span class="flash-toast__message min-w-0 flex-1 text-sm font-medium">{{ session('success') }}</span>
+                <button type="button" data-dismiss-toast class="shrink-0 rounded-lg p-1 text-current opacity-60 transition hover:bg-black/5 hover:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current" aria-label="Tutup notifikasi">
+                    <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </button>
             </div>
-            <ul class="list-disc list-inside text-sm text-rose-700 pl-2 space-y-1">
+        @endif
+
+        @if (session('error'))
+            <div data-dismissible-toast class="flash-toast flash-toast--error pointer-events-auto flex touch-pan-y select-none items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50/95 p-4 text-rose-900 shadow-xl backdrop-blur transition-all duration-200 ease-out" style="pointer-events: auto;" role="alert" aria-live="assertive">
+                <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-rose-600" aria-hidden="true"></span>
+                <span class="flash-toast__message min-w-0 flex-1 text-sm font-medium">{{ session('error') }}</span>
+                <button type="button" data-dismiss-toast class="shrink-0 rounded-lg p-1 text-current opacity-60 transition hover:bg-black/5 hover:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current" aria-label="Tutup notifikasi">
+                    <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </button>
+            </div>
+        @endif
+
+        @if (session('info'))
+            <div data-dismissible-toast class="flash-toast pointer-events-auto flex touch-pan-y select-none items-start gap-3 rounded-2xl border border-[#C7CBB8] bg-white/95 p-4 text-[#17331F] shadow-xl backdrop-blur transition-all duration-200 ease-out" style="pointer-events: auto;" role="status" aria-live="polite">
+                <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#6B7F67]" aria-hidden="true"></span>
+                <span class="flash-toast__message min-w-0 flex-1 text-sm font-medium">{{ session('info') }}</span>
+                <button type="button" data-dismiss-toast class="shrink-0 rounded-lg p-1 text-current opacity-60 transition hover:bg-black/5 hover:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current" aria-label="Tutup notifikasi">
+                    <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </button>
+            </div>
+        @endif
+    </div>
+
+    @push('scripts')
+        <script>
+        document.querySelectorAll('[data-dismissible-toast]').forEach((toast) => {
+            const closeButton = toast.querySelector('[data-dismiss-toast]');
+            let startX = null;
+            let isDismissing = false;
+
+            function dismiss(direction) {
+                if (isDismissing) {
+                    return;
+                }
+
+                isDismissing = true;
+                toast.style.transition = '';
+
+                window.requestAnimationFrame(() => {
+                    toast.style.transform = `translateX(${direction * 110}%)`;
+                    toast.style.opacity = '0';
+                });
+
+                window.setTimeout(() => toast.remove(), 220);
+            }
+
+            closeButton.addEventListener('click', () => dismiss(1));
+
+            toast.addEventListener('pointerdown', (event) => {
+                if (event.button !== 0 || event.target.closest('button')) {
+                    return;
+                }
+
+                startX = event.clientX;
+                toast.setPointerCapture(event.pointerId);
+            });
+
+            toast.addEventListener('pointermove', (event) => {
+                if (startX === null || isDismissing) {
+                    return;
+                }
+
+                toast.style.transition = 'none';
+                toast.style.transform = `translateX(${event.clientX - startX}px)`;
+            });
+
+            toast.addEventListener('pointerup', (event) => {
+                if (startX === null) {
+                    return;
+                }
+
+                const distance = event.clientX - startX;
+                startX = null;
+
+                if (Math.abs(distance) >= Math.max(64, toast.offsetWidth * 0.18)) {
+                    dismiss(Math.sign(distance));
+                    return;
+                }
+
+                toast.style.transition = '';
+                toast.style.transform = '';
+            });
+
+            toast.addEventListener('pointercancel', () => {
+                startX = null;
+                toast.style.transition = '';
+                toast.style.transform = '';
+            });
+        });
+        </script>
+    @endpush
+@endif
+
+@if ($errors->any())
+    <div class="park-shell mt-5">
+        <div class="mb-4 rounded-2xl border border-rose-200 bg-rose-50/90 p-4 text-rose-900" role="alert">
+            <span class="text-sm font-semibold">Terjadi beberapa kesalahan:</span>
+            <ul class="mt-2 list-inside list-disc space-y-1 text-sm text-rose-800">
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
                 @endforeach
             </ul>
         </div>
-    @endif
-</div>
+    </div>
+@endif
